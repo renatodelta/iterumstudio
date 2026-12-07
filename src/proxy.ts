@@ -1,50 +1,33 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { evaluateBusinessAccess } from "@/lib/access-control";
+import { SESSION_COOKIE, resolveSession } from "@/lib/auth/session";
 
-export const BUSINESS_SESSION_COOKIE = "iterum_business_id";
+/** Headers internos que o cliente nunca pode injetar. */
+const INTERNAL_HEADERS = ["x-business-id", "x-user-id", "x-plan-status", "x-plan-warning"];
 
 /**
- * Next.js 16 Proxy (replaces legacy middleware.ts) enforcing tenant session
- * and trial/subscription access on protected app and API routes.
+ * Next.js 16 Proxy (replaces legacy middleware.ts): primeira barreira de
+ * autenticação e de acesso por trial/assinatura. NÃO propaga o tenant via
+ * header: handlers devem obter o tenant com `requireTenant()`, que re-resolve
+ * a sessão pelo cookie.
  */
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const isApiRoute = pathname.startsWith("/api/app");
-  const businessId = request.cookies.get(BUSINESS_SESSION_COOKIE)?.value;
 
-  if (!businessId) {
+  const session = await resolveSession(request.cookies.get(SESSION_COOKIE)?.value);
+
+  if (!session) {
     if (isApiRoute) {
-      return NextResponse.json(
-        { error: "Sessão não autenticada." },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: "Sessão não autenticada." }, { status: 401 });
     }
-    return NextResponse.redirect(new URL("/login", request.url));
+    const response = NextResponse.redirect(new URL("/login", request.url));
+    response.cookies.delete(SESSION_COOKIE);
+    return response;
   }
 
-  const business = await prisma.business.findUnique({
-    where: { id: businessId },
-    select: {
-      id: true,
-      status: true,
-      planStatus: true,
-      trialEndsAt: true,
-    },
-  });
-
-  if (!business) {
-    if (isApiRoute) {
-      return NextResponse.json(
-        { error: "Conta não encontrada." },
-        { status: 401 }
-      );
-    }
-    return NextResponse.redirect(new URL("/login", request.url));
-  }
-
-  const access = evaluateBusinessAccess(business);
+  const access = evaluateBusinessAccess(session.business);
   if (!access.allowed) {
     if (isApiRoute) {
       return NextResponse.json(
@@ -63,8 +46,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-business-id", business.id);
-  requestHeaders.set("x-plan-status", business.planStatus);
+  for (const header of INTERNAL_HEADERS) requestHeaders.delete(header);
   if (access.warning) {
     requestHeaders.set("x-plan-warning", access.warning);
   }

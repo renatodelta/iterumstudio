@@ -1,7 +1,7 @@
-import type { PlanStatus } from "@prisma/client";
+import type { BusinessStatus, PlanStatus } from "@prisma/client";
 
 export interface BusinessAccessSnapshot {
-  status: string;
+  status: BusinessStatus;
   planStatus: PlanStatus;
   trialEndsAt: Date | null;
 }
@@ -19,7 +19,7 @@ export interface AccessCheckResult {
 
 /**
  * Evaluates whether a tenant can access protected app routes based on
- * account status, planStatus, and trialEndsAt.
+ * account status, planStatus, and trialEndsAt. Fails closed.
  */
 export function evaluateBusinessAccess(
   business: BusinessAccessSnapshot,
@@ -35,12 +35,15 @@ export function evaluateBusinessAccess(
     case "PAST_DUE":
       return { allowed: true, warning: "past_due" };
     case "TRIAL": {
-      if (business.trialEndsAt && business.trialEndsAt <= now) {
+      // Sem data de término não há trial válido (evita trial infinito).
+      if (!business.trialEndsAt || business.trialEndsAt <= now) {
         return { allowed: false, reason: "trial_expired" };
       }
       return { allowed: true };
     }
     case "CANCELED":
       return { allowed: false, reason: "subscription_canceled" };
+    default:
+      return { allowed: false, reason: "business_inactive" };
   }
 }

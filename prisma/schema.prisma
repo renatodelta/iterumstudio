@@ -7,6 +7,25 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// =============================================================================
+// ISOLAMENTO MULTI-TENANT
+// -----------------------------------------------------------------------------
+// O tenant é o `Business` (coluna `business_id` em todas as tabelas filhas).
+// Regras invioláveis:
+//  1. Toda tabela de dados do tenant carrega `businessId` NOT NULL.
+//  2. Todo modelo referenciado por outro modelo do tenant expõe
+//     `@@unique([id, businessId])`, e as FKs entre tabelas do tenant são
+//     COMPOSTAS (`[xId, businessId] -> [id, businessId]`). Assim o próprio
+//     Postgres rejeita qualquer vínculo entre registros de tenants diferentes.
+//  3. Unicidades de negócio são sempre por tenant (`@@unique([businessId, ...])`),
+//     para que um tenant nunca bloqueie/colida com dados de outro.
+//  4. O código de aplicação acessa dados do tenant apenas via `tenantDb()`
+//     (src/lib/tenant-db.ts). O uso do client cru é restrito por
+//     scripts/check-tenant-isolation.mjs (executado no build).
+//  5. Proteções extras em SQL (fora do alcance do Prisma) ficam nas migrations:
+//     anti double-booking (EXCLUDE USING gist) e CHECKs.
+// =============================================================================
+
 enum Niche {
   BEAUTY
   EDUCATION
@@ -20,51 +39,172 @@ enum PlanStatus {
   CANCELED
 }
 
+enum PlanTier {
+  SOLO
+  ESTUDIO
+  CLINICA
+}
+
+enum BusinessStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum UserRole {
+  OWNER
+  STAFF
+}
+
+enum AppointmentStatus {
+  AGENDADO
+  CONFIRMADO
+  CANCELADO
+  REMARCADO
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum WebhookProvider {
+  ASAAS
+  WHATSAPP
+}
+
+enum WebhookStatus {
+  RECEIVED
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
 model Business {
-  id                  String     @id @default(uuid())
-  slug                String     @unique
+  id                  String         @id @default(uuid())
+  slug                String         @unique
   name                String
-  niche               Niche      @default(BEAUTY)
-  assistantName       String     @default("Sofia") @map("assistant_name")
-  clientLabel         String     @default("Cliente") @map("client_label") // ex: "Paciente", "Aluno", "Cliente"
-  aiTone              String     @default("cordial, objetivo e acolhedor") @map("ai_tone")
-  intakeQuestions     String     @default("[]") @map("intake_questions") // JSON array de perguntas extras
+  niche               Niche          @default(BEAUTY)
+  assistantName       String         @default("Sofia") @map("assistant_name")
+  clientLabel         String         @default("Cliente") @map("client_label") // ex: "Paciente", "Aluno", "Cliente"
+  aiTone              String         @default("cordial, objetivo e acolhedor") @map("ai_tone")
+  intakeQuestions     Json           @default("[]") @map("intake_questions") // array de perguntas extras
   phone               String?
-  email               String     @unique
+  email               String         @unique
   address             String?
-  minCancelHours      Int        @default(2) @map("min_cancel_hours")
-  reminderHoursBefore Int        @default(24) @map("reminder_hours_before")
-  isDemo              Boolean    @default(false) @map("is_demo")
-  status              String     @default("ACTIVE")
-  planStatus          PlanStatus @default(TRIAL) @map("plan_status")
-  trialEndsAt         DateTime?  @map("trial_ends_at")
-  createdAt           DateTime   @default(now()) @map("created_at")
-  updatedAt           DateTime   @updatedAt @map("updated_at")
+  minCancelHours      Int            @default(2) @map("min_cancel_hours")
+  reminderHoursBefore Int            @default(24) @map("reminder_hours_before")
+  isDemo              Boolean        @default(false) @map("is_demo")
+  status              BusinessStatus @default(ACTIVE)
+  plan                PlanTier       @default(SOLO)
+  isFounder           Boolean        @default(false) @map("is_founder")
+  planStatus          PlanStatus     @default(TRIAL) @map("plan_status")
+  trialEndsAt         DateTime?      @map("trial_ends_at") // obrigatório quando planStatus = TRIAL (CHECK no banco)
+  createdAt           DateTime       @default(now()) @map("created_at")
+  updatedAt           DateTime       @updatedAt @map("updated_at")
 
   whatsappConfig BusinessWhatsAppConfig?
+  subscription   Subscription?
+  users          User[]
+  sessions       Session[]
   services       Service[]
   professionals  Professional[]
   customers      Customer[]
   appointments   Appointment[]
   waitlists      Waitlist[]
   messages       Message[]
+  webhookEvents  WebhookEvent[]
 
   @@map("businesses")
 }
 
+model User {
+  id           String   @id @default(uuid())
+  businessId   String   @map("business_id")
+  name         String
+  email        String   @unique // login é global; cada usuário pertence a exatamente 1 tenant
+  passwordHash String   @map("password_hash")
+  role         UserRole @default(OWNER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@unique([id, businessId])
+  @@index([businessId])
+  @@map("users")
+}
+
+model Session {
+  id         String   @id @default(uuid())
+  businessId String   @map("business_id")
+  userId     String   @map("user_id")
+  tokenHash  String   @unique @map("token_hash") // sha256 do token do cookie; o token em si nunca é salvo
+  expiresAt  DateTime @map("expires_at")
+  userAgent  String?  @map("user_agent")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // FK composta: a sessão só pode apontar para um usuário do MESMO tenant.
+  user     User     @relation(fields: [userId, businessId], references: [id, businessId], onDelete: Cascade)
+
+  @@index([businessId])
+  @@index([userId, businessId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
 model BusinessWhatsAppConfig {
-  id                 String   @id @default(uuid())
-  businessId         String   @unique @map("business_id")
-  wabaId             String   @map("waba_id")
-  phoneNumberId      String   @unique @map("phone_number_id")
-  displayPhoneNumber String   @map("display_phone_number")
-  systemUserToken    String   @map("system_user_token")
-  isActive           Boolean  @default(true) @map("is_active")
-  createdAt          DateTime @default(now()) @map("created_at")
+  id                       String   @id @default(uuid())
+  businessId               String   @unique @map("business_id")
+  wabaId                   String   @map("waba_id")
+  phoneNumberId            String   @unique @map("phone_number_id") // roteamento do webhook da Meta -> tenant
+  displayPhoneNumber       String   @map("display_phone_number")
+  systemUserTokenEncrypted String   @map("system_user_token_enc") // AES-256-GCM, AAD = businessId (src/lib/crypto/secret-box.ts)
+  isActive                 Boolean  @default(true) @map("is_active")
+  createdAt                DateTime @default(now()) @map("created_at")
 
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 
   @@map("business_whatsapp_configs")
+}
+
+model Subscription {
+  id                  String    @id @default(uuid())
+  businessId          String    @unique @map("business_id")
+  asaasCustomerId     String?   @map("asaas_customer_id")
+  asaasSubscriptionId String?   @unique @map("asaas_subscription_id")
+  currentPeriodEnd    DateTime? @map("current_period_end")
+  lastEventAt         DateTime? @map("last_event_at") // eventos com dateCreated anterior são ignorados (fora de ordem)
+  lastEventType       String?   @map("last_event_type")
+  createdAt           DateTime  @default(now()) @map("created_at")
+  updatedAt           DateTime  @updatedAt @map("updated_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model WebhookEvent {
+  id          String          @id @default(uuid())
+  provider    WebhookProvider
+  externalId  String          @map("external_id") // id do evento no provedor (Asaas: "evt_...")
+  eventType   String          @map("event_type")
+  businessId  String?         @map("business_id") // preenchido após resolver o tenant
+  payload     Json
+  status      WebhookStatus   @default(RECEIVED)
+  attempts    Int             @default(0)
+  error       String?
+  occurredAt  DateTime?       @map("occurred_at")
+  processedAt DateTime?       @map("processed_at")
+  createdAt   DateTime        @default(now()) @map("created_at")
+
+  business Business? @relation(fields: [businessId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, externalId]) // chave de idempotência
+  @@index([status, createdAt])
+  @@index([businessId])
+  @@map("webhook_events")
 }
 
 model Service {
@@ -77,26 +217,31 @@ model Service {
   active          Boolean  @default(true)
   createdAt       DateTime @default(now()) @map("created_at")
 
-  business     Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  business     Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
   appointments Appointment[]
+  appointmentServices AppointmentService[]
 
+  @@unique([id, businessId])
+  @@index([businessId, active])
   @@map("services")
 }
 
 model Professional {
-  id                  String   @id @default(uuid())
-  businessId          String   @map("business_id")
-  name                String
-  role                String?
-  workingHours        String   @default("{\"1\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"2\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"3\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"4\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"5\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"6\":{\"active\":false,\"start\":\"09:00\",\"end\":\"13:00\",\"lunchStart\":\"\",\"lunchEnd\":\"\"},\"0\":{\"active\":false,\"start\":\"09:00\",\"end\":\"13:00\",\"lunchStart\":\"\",\"lunchEnd\":\"\"}}") @map("working_hours")
-  googleCalendarId    String?  @map("google_calendar_id")
-  googleCalendarToken String?  @map("google_calendar_token")
-  active              Boolean  @default(true)
-  createdAt           DateTime @default(now()) @map("created_at")
+  id                           String   @id @default(uuid())
+  businessId                   String   @map("business_id")
+  name                         String
+  role                         String?
+  workingHours                 Json     @default("{\"1\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"2\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"3\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"4\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"5\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"6\":{\"active\":false,\"start\":\"09:00\",\"end\":\"13:00\",\"lunchStart\":\"\",\"lunchEnd\":\"\"},\"0\":{\"active\":false,\"start\":\"09:00\",\"end\":\"13:00\",\"lunchStart\":\"\",\"lunchEnd\":\"\"}}") @map("working_hours")
+  googleCalendarId             String?  @map("google_calendar_id")
+  googleCalendarTokenEncrypted String?  @map("google_calendar_token_enc") // AES-256-GCM, AAD = businessId
+  active                       Boolean  @default(true)
+  createdAt                    DateTime @default(now()) @map("created_at")
 
   business     Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
   appointments Appointment[]
 
+  @@unique([id, businessId])
+  @@index([businessId, active])
   @@map("professionals")
 }
 
@@ -106,7 +251,7 @@ model Customer {
   name           String
   phone          String
   email          String?
-  customFields   String    @default("{}") @map("custom_fields") // JSON com respostas específicas do nicho
+  customFields   Json      @default("{}") @map("custom_fields") // respostas específicas do nicho
   notes          String?
   humanHandoff   Boolean   @default(false) @map("human_handoff")
   humanHandoffAt DateTime? @map("human_handoff_at")
@@ -117,31 +262,60 @@ model Customer {
   messages     Message[]
   waitlists    Waitlist[]
 
+  @@unique([id, businessId])
   @@unique([businessId, phone])
   @@map("customers")
 }
 
 model Appointment {
-  id             String    @id @default(uuid())
-  businessId     String    @map("business_id")
-  customerId     String    @map("customer_id")
-  serviceId      String    @map("service_id")
-  professionalId String    @map("professional_id")
-  startTime      DateTime  @map("start_time")
-  endTime        DateTime  @map("end_time")
-  status         String    @default("AGENDADO") // AGENDADO, CONFIRMADO, CANCELADO, REMARCADO
-  googleEventId  String?   @map("google_event_id")
-  notes          String?
-  reminderSentAt DateTime? @map("reminder_sent_at")
-  createdAt      DateTime  @default(now()) @map("created_at")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
+  id                String            @id @default(uuid())
+  businessId        String            @map("business_id")
+  customerId        String            @map("customer_id")
+  serviceId         String            @map("service_id")
+  professionalId    String            @map("professional_id")
+  startTime         DateTime          @map("start_time")
+  endTime           DateTime          @map("end_time")
+  status            AppointmentStatus @default(AGENDADO)
+  recurrenceGroupId String?           @map("recurrence_group_id")
+  recurrenceRule    String?           @map("recurrence_rule")
+  googleEventId     String?           @map("google_event_id")
+  notes             String?
+  reminderSentAt    DateTime?         @map("reminder_sent_at")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
 
-  business     Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  service      Service      @relation(fields: [serviceId], references: [id])
-  professional Professional @relation(fields: [professionalId], references: [id])
+  business            Business             @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  // FKs compostas: cliente, serviço e profissional precisam ser do MESMO tenant.
+  customer            Customer             @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Cascade)
+  service             Service              @relation(fields: [serviceId, businessId], references: [id, businessId])
+  professional        Professional         @relation(fields: [professionalId, businessId], references: [id, businessId])
+  appointmentServices AppointmentService[]
 
+  @@unique([id, businessId])
+  @@index([businessId, startTime])
+  @@index([professionalId, businessId, startTime])
+  @@index([customerId, businessId])
+  @@index([serviceId, businessId])
+  @@index([businessId, recurrenceGroupId])
   @@map("appointments")
+}
+
+model AppointmentService {
+  id              String   @id @default(uuid())
+  businessId      String   @map("business_id")
+  appointmentId   String   @map("appointment_id")
+  serviceId       String   @map("service_id")
+  durationMinutes Int      @map("duration_minutes")
+  priceCents      Int?     @map("price_cents")
+  sortOrder       Int      @default(0) @map("sort_order")
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  appointment Appointment @relation(fields: [appointmentId, businessId], references: [id, businessId], onDelete: Cascade)
+  service     Service     @relation(fields: [serviceId, businessId], references: [id, businessId])
+
+  @@unique([appointmentId, serviceId, sortOrder])
+  @@index([businessId, appointmentId])
+  @@map("appointment_services")
 }
 
 model Waitlist {
@@ -154,21 +328,26 @@ model Waitlist {
   createdAt     DateTime @default(now()) @map("created_at")
 
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Cascade)
 
+  @@index([businessId, notified])
+  @@index([customerId, businessId])
   @@map("waitlists")
 }
 
 model Message {
-  id         String   @id @default(uuid())
-  businessId String   @map("business_id")
-  customerId String   @map("customer_id")
-  direction  String   // INBOUND, OUTBOUND
-  content    String
-  createdAt  DateTime @default(now()) @map("created_at")
+  id          String           @id @default(uuid())
+  businessId  String           @map("business_id")
+  customerId  String           @map("customer_id")
+  direction   MessageDirection
+  content     String
+  waMessageId String?          @map("wa_message_id") // "wamid..." da Meta; dedupe de reentregas do webhook
+  createdAt   DateTime         @default(now()) @map("created_at")
 
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
-  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId, businessId], references: [id, businessId], onDelete: Cascade)
 
+  @@unique([businessId, waMessageId]) // por tenant: um tenant nunca colide com outro
+  @@index([businessId, customerId, createdAt(sort: Desc)]) // últimas 6–8 mensagens para a IA
   @@map("messages")
 }
