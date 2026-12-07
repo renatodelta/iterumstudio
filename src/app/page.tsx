@@ -1,155 +1,85 @@
 import { InteractiveShowroom } from "@/components/demo/InteractiveShowroom";
-import { ArrowRight, CalendarCheck, ClipboardList, MessageCircle, Rocket } from "lucide-react";
-
-function BrandArch({ className = "h-3.5 w-6" }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 28 16"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <path
-        d="M3 14C3 7.92487 7.92487 3 14 3C20.0751 3 25 7.92487 25 14"
-        stroke="#009975"
-        strokeWidth="4"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+import { CalendarCheck, ClipboardList, Crown, MessageCircle, Rocket } from "lucide-react";
 
 export default function HomePage() {
   return (
-    <main className="min-h-screen overflow-x-hidden bg-white text-[#11181C]">
-      {/* Header */}
-      <header className="sticky top-0 z-30 border-b border-[#E3EAE8] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#009975] text-sm font-extrabold tracking-tight text-white shadow-sm">
-              IS
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex flex-col">
-                <BrandArch className="h-2.5 w-5" />
-                <span className="text-lg font-extrabold tracking-tight text-[#11181C]">
-                  Iterum <span className="text-[#009975]">Studio</span>
-                </span>
-              </div>
-              <span className="hidden border-l border-[#E3EAE8] pl-3 text-xs font-medium tracking-wide text-[#5A6665] sm:inline-block">
-                Atendimento & Agenda Inteligente
-              </span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-5">
-            <a
-              href="#simulador"
-              className="hidden text-sm font-semibold text-[#5A6665] transition hover:text-[#009975] sm:inline-block"
-            >
+    <main className="min-h-screen overflow-x-hidden bg-[#090807] text-[#F7F3EC]">
+      {/* Header Centralizado estilo Ornato */}
+      <header className="sticky top-0 z-30 border-b border-[#D4A85C]/15 bg-[#090807]/90 backdrop-blur-md">
+        <div className="mx-auto grid max-w-6xl grid-cols-3 items-center px-4 py-4 sm:px-6">
+          {/* Links esquerda */}
+          <nav className="flex items-center gap-5 text-xs font-medium uppercase tracking-widest text-[#B5ABA0]">
+            <a href="#simulador" className="transition hover:text-[#D4A85C]">
               Simulador
             </a>
             <a
               href="#como-funciona"
-              className="hidden text-sm font-semibold text-[#5A6665] transition hover:text-[#009975] sm:inline-block"
+              className="hidden transition hover:text-[#D4A85C] sm:inline-block"
             >
               Como funciona
             </a>
+          </nav>
+
+          {/* Logo centralizado */}
+          <div className="flex items-center justify-center gap-2.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D4A85C] text-[#090807] shadow-sm">
+              <Crown className="h-4 w-4" />
+            </div>
+            <span className="font-[family-name:var(--font-serif)] text-lg font-semibold tracking-wide text-[#F7F3EC] sm:text-xl">
+              Iterum <span className="text-[#D4A85C]">Studio</span>
+            </span>
+          </div>
+
+          {/* CTA direita */}
+          <div className="flex items-center justify-end gap-3">
             <a
               href="#como-funciona"
-              className="inline-flex items-center gap-2 rounded-md bg-[#009975] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#007D5F]"
+              className="rounded-sm bg-[#D4A85C] px-4 py-2 text-[11px] font-bold uppercase tracking-widest text-[#090807] transition hover:bg-[#E5C17B]"
             >
-              Quero no meu negócio
-              <ArrowRight className="h-3.5 w-3.5" />
+              Contratar
             </a>
           </div>
         </div>
       </header>
 
-      {/* Hero + Demo Interativa com bloco geométrico diagonal */}
-      <section className="relative pb-20 pt-14 sm:pt-16">
-        {/* Bloco geométrico teal diagonal inspirado no layout de referência */}
+      {/* Hero Editorial Luxury + Simulador */}
+      <section className="relative pb-20 pt-14 sm:pt-20">
+        {/* Brilho dourado ambiente */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-0 hidden h-[420px] w-[36%] bg-[#009975] lg:block"
-          style={{ clipPath: "polygon(28% 0, 100% 0, 100% 100%, 0% 100%)" }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-24 hidden h-28 w-2 rounded-r-full bg-[#009975] lg:block"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[480px] bg-[radial-gradient(ellipse_at_top,_rgba(212,168,92,0.14),_transparent_65%)]"
         />
 
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-12 grid items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-8">
-              <div className="inline-flex items-center gap-2 rounded-sm bg-[#E6F5F1] px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-[#007D5F]">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#009975]" />
-                Teste ao vivo antes de contratar
-              </div>
+          <div className="mx-auto mb-14 max-w-3xl text-center">
+            <p className="font-[family-name:var(--font-script)] text-2xl italic tracking-wide text-[#D4A85C] sm:text-3xl">
+              Simples &amp; Sob Medida
+            </p>
 
-              <div className="mt-5">
-                <BrandArch className="mb-1.5 h-3.5 w-7" />
-                <h1 className="text-3xl font-extrabold tracking-tight text-[#11181C] sm:text-5xl sm:leading-[1.12]">
-                  Sua atendente{" "}
-                  <span className="text-[#009975]">virtual no WhatsApp</span>,
-                  integrada à sua agenda.
-                </h1>
-              </div>
+            <h1 className="mt-2 font-[family-name:var(--font-serif)] text-4xl font-semibold uppercase tracking-wide text-[#F7F3EC] sm:text-6xl sm:leading-[1.12]">
+              A Elegância do{" "}
+              <span className="text-[#D4A85C]">Atendimento</span> no WhatsApp
+            </h1>
 
-              <p className="mt-5 max-w-2xl text-base leading-relaxed text-[#5A6665]">
-                Escolha um segmento abaixo, envie uma mensagem no simulador e
-                veja a agenda sendo atualizada em tempo real. Quando contratar,
-                fazemos uma entrevista rápida e formatamos tudo com a identidade
-                do seu negócio.
-              </p>
+            <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-[#B5ABA0] sm:text-base">
+              Escolha um segmento abaixo, envie uma mensagem no simulador e
+              veja sua agenda atualizar em tempo real. Após contratar,
+              formatamos tudo com a identidade exclusiva do seu negócio.
+            </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-4">
-                <a
-                  href="#simulador"
-                  className="inline-flex items-center gap-2 rounded-md bg-[#009975] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#007D5F]"
-                >
-                  Testar simulador agora
-                  <ArrowRight className="h-4 w-4" />
-                </a>
-                <a
-                  href="#como-funciona"
-                  className="inline-flex items-center gap-2 rounded-md border border-[#D4E0DC] bg-white px-5 py-3 text-sm font-semibold text-[#11181C] transition hover:border-[#009975] hover:text-[#009975]"
-                >
-                  Ver como funciona
-                </a>
-              </div>
-            </div>
-
-            {/* Card de destaque lateral sobre o bloco geométrico */}
-            <div className="hidden lg:col-span-4 lg:block">
-              <div className="relative rounded-xl border border-[#E3EAE8] bg-white p-6 shadow-[0_24px_60px_-15px_rgba(14,19,20,0.16)]">
-                <span className="absolute right-0 top-6 h-8 w-1.5 rounded-l-full bg-[#009975]" />
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[#009975]">
-                  Entrega Sob Medida
-                </p>
-                <p className="mt-2 text-xl font-extrabold text-[#11181C]">
-                  White-label completo
-                </p>
-                <p className="mt-2 text-sm leading-relaxed text-[#5A6665]">
-                  Seu cliente conversa no seu WhatsApp com o nome, o tom de voz
-                  e as regras exatas da sua empresa.
-                </p>
-                <div className="mt-5 grid grid-cols-3 gap-2 border-t border-[#E3EAE8] pt-4 text-center">
-                  <div>
-                    <p className="text-lg font-extrabold text-[#009975]">24/7</p>
-                    <p className="text-[11px] text-[#5A6665]">Atendimento</p>
-                  </div>
-                  <div>
-                    <p className="text-lg font-extrabold text-[#11181C]">5</p>
-                    <p className="text-[11px] text-[#5A6665]">Nichos demo</p>
-                  </div>
-                  <div>
-                    <p className="text-lg font-extrabold text-[#11181C]">3</p>
-                    <p className="text-[11px] text-[#5A6665]">Passos</p>
-                  </div>
-                </div>
-              </div>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+              <a
+                href="#simulador"
+                className="rounded-sm bg-[#D4A85C] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.18em] text-[#090807] shadow-lg shadow-[#D4A85C]/10 transition hover:bg-[#E5C17B]"
+              >
+                Testar Demonstração
+              </a>
+              <a
+                href="#como-funciona"
+                className="rounded-sm border border-[#D4A85C]/35 px-7 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-[#F7F3EC] transition hover:border-[#D4A85C] hover:text-[#D4A85C]"
+              >
+                Conhecer Processo
+              </a>
             </div>
           </div>
 
@@ -159,118 +89,90 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Como funciona — Estilo editorial numerado (01. 02. 03.) */}
+      {/* Como funciona — Estilo Boutique Luxury */}
       <section
         id="como-funciona"
-        className="border-t border-[#E3EAE8] bg-[#F6F9F8] py-20"
+        className="border-t border-[#D4A85C]/15 bg-[#0D0B09] py-20"
       >
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="mb-12 flex flex-col justify-between gap-4 md:flex-row md:items-end">
-            <div>
-              <BrandArch className="mb-1.5 h-3.5 w-7" />
-              <h2 className="text-2xl font-extrabold tracking-tight text-[#11181C] sm:text-4xl">
-                Da demonstração ao seu{" "}
-                <span className="text-[#009975]">WhatsApp em 3 passos</span>
-              </h2>
-            </div>
-            <p className="max-w-md text-sm text-[#5A6665]">
-              Sem precisar configurar sistemas complexos sozinho. Nós cuidamos
-              da formatação completa para o seu negócio.
+          <div className="mb-14 text-center">
+            <p className="font-[family-name:var(--font-script)] text-2xl italic text-[#D4A85C]">
+              Implantação Exclusiva
+            </p>
+            <h2 className="mt-1 font-[family-name:var(--font-serif)] text-3xl font-semibold uppercase tracking-wide text-[#F7F3EC] sm:text-4xl">
+              Da Demonstração ao Seu{" "}
+              <span className="text-[#D4A85C]">WhatsApp</span>
+            </h2>
+            <p className="mx-auto mt-3 max-w-lg text-sm text-[#B5ABA0]">
+              Sem precisar configurar sistemas complexos sozinho. Cuidamos de
+              cada detalhe em 3 etapas.
             </p>
           </div>
 
           <div className="grid gap-6 md:grid-cols-3">
-            <div className="relative rounded-xl border border-[#E3EAE8] bg-white p-7 shadow-sm transition hover:border-[#009975]/50 hover:shadow-md">
-              <span className="absolute right-0 top-7 h-7 w-1 rounded-l-full bg-[#009975]" />
+            <div className="rounded-xl border border-[#D4A85C]/20 bg-[#12100E] p-7 transition hover:border-[#D4A85C]/50">
               <div className="mb-5 flex items-center justify-between">
-                <span className="text-2xl font-extrabold text-[#009975]">
+                <span className="font-[family-name:var(--font-serif)] text-2xl font-semibold text-[#D4A85C]">
                   01.
                 </span>
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F5F1] text-[#009975]">
-                  <MessageCircle className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D4A85C]/30 bg-[#D4A85C]/10 text-[#D4A85C]">
+                  <MessageCircle className="h-4 w-4" />
                 </div>
               </div>
-              <h3 className="text-lg font-bold text-[#11181C]">
+              <h3 className="font-[family-name:var(--font-serif)] text-lg font-semibold text-[#F7F3EC]">
                 Você testa o modelo
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#5A6665]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#B5ABA0]">
                 Experimente o simulador acima escolhendo o nicho mais próximo do
                 seu atendimento para sentir como seus clientes serão atendidos.
               </p>
             </div>
 
-            <div className="relative rounded-xl border border-[#E3EAE8] bg-white p-7 shadow-sm transition hover:border-[#009975]/50 hover:shadow-md">
-              <span className="absolute right-0 top-7 h-7 w-1 rounded-l-full bg-[#009975]" />
+            <div className="rounded-xl border border-[#D4A85C]/20 bg-[#12100E] p-7 transition hover:border-[#D4A85C]/50">
               <div className="mb-5 flex items-center justify-between">
-                <span className="text-2xl font-extrabold text-[#009975]">
+                <span className="font-[family-name:var(--font-serif)] text-2xl font-semibold text-[#D4A85C]">
                   02.
                 </span>
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F5F1] text-[#009975]">
-                  <ClipboardList className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D4A85C]/30 bg-[#D4A85C]/10 text-[#D4A85C]">
+                  <ClipboardList className="h-4 w-4" />
                 </div>
               </div>
-              <h3 className="text-lg font-bold text-[#11181C]">
+              <h3 className="font-[family-name:var(--font-serif)] text-lg font-semibold text-[#F7F3EC]">
                 Entrevista rápida
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#5A6665]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#B5ABA0]">
                 Coletamos seus serviços, durações, horários, regras de
                 cancelamento, tom de voz e perguntas essenciais do seu negócio.
               </p>
             </div>
 
-            <div className="relative rounded-xl border border-[#E3EAE8] bg-white p-7 shadow-sm transition hover:border-[#009975]/50 hover:shadow-md">
-              <span className="absolute right-0 top-7 h-7 w-1 rounded-l-full bg-[#009975]" />
+            <div className="rounded-xl border border-[#D4A85C]/20 bg-[#12100E] p-7 transition hover:border-[#D4A85C]/50">
               <div className="mb-5 flex items-center justify-between">
-                <span className="text-2xl font-extrabold text-[#009975]">
+                <span className="font-[family-name:var(--font-serif)] text-2xl font-semibold text-[#D4A85C]">
                   03.
                 </span>
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#E6F5F1] text-[#009975]">
-                  <Rocket className="h-5 w-5" />
+                <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D4A85C]/30 bg-[#D4A85C]/10 text-[#D4A85C]">
+                  <Rocket className="h-4 w-4" />
                 </div>
               </div>
-              <h3 className="text-lg font-bold text-[#11181C]">
+              <h3 className="font-[family-name:var(--font-serif)] text-lg font-semibold text-[#F7F3EC]">
                 Entrega sob medida
               </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-[#5A6665]">
+              <p className="mt-2.5 text-sm leading-relaxed text-[#B5ABA0]">
                 Conectamos ao seu WhatsApp Business e Google Agenda. Para o seu
                 cliente, tudo funciona 100% com o nome e a cara da sua empresa.
               </p>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Seção Dark Contrast inspirada no slide escuro CAMP SITE */}
-      <section className="bg-[#0E1314] px-4 py-16 text-white sm:px-6">
-        <div className="mx-auto max-w-6xl border border-[#009975]/40 p-8 sm:p-12">
-          <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
-            <div className="max-w-xl">
-              <BrandArch className="mb-2 h-3.5 w-7" />
-              <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
-                ITERUM <span className="text-[#009975]">STUDIO</span>
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-zinc-300">
-                Atendimento virtual inteligente e gestão de agenda sob medida
-                para profissionais liberais e negócios locais. Simples, elegante
-                e 100% com a identidade da sua marca.
-              </p>
-            </div>
-
-            <a
-              href="#simulador"
-              className="inline-flex shrink-0 items-center gap-2 rounded-md bg-[#009975] px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#007D5F]"
-            >
-              Testar outro segmento
-              <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-
-          <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-zinc-400">
+          <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-[#D4A85C]/15 pt-8 text-xs text-[#B5ABA0]">
             <div className="flex items-center gap-2">
-              <CalendarCheck className="h-4 w-4 text-[#009975]" />
-              <span>Iterum Studio • Plataforma de Atendimento Inteligente</span>
+              <CalendarCheck className="h-4 w-4 text-[#D4A85C]" />
+              <span>Iterum Studio • Atendimento Inteligente White-Label</span>
             </div>
-            <span>WhatsApp Business + Google Agenda • White-label</span>
+            <span className="uppercase tracking-widest text-[#D4A85C]/80">
+              WhatsApp Business + Google Agenda
+            </span>
           </div>
         </div>
       </section>

@@ -3,9 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --brand-teal: #009975;
-  --brand-teal-dark: #007d5f;
-  --brand-dark: #0e1314;
+  --luxury-bg: #090807;
+  --luxury-surface: #12100e;
+  --luxury-gold: #d4a85c;
+  --luxury-gold-light: #e5c17b;
 }
 
 html {
@@ -13,6 +14,6 @@ html {
 }
 
 body {
-  background-color: #ffffff;
-  color: #11181c;
+  background-color: #090807;
+  color: #f7f3ec;
 }
