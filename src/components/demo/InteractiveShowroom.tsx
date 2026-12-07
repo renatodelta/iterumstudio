@@ -24,12 +24,16 @@ interface BookedSlotInfo {
   customerName: string;
 }
 
-export function InteractiveShowroom() {
-  const [selectedPreset, setSelectedPreset] = useState<NichePreset>(
-    NICHE_PRESETS[0]
-  );
+export function InteractiveShowroom({
+  defaultNicheId = "beleza",
+}: {
+  defaultNicheId?: string;
+} = {}) {
+  const initialPreset =
+    NICHE_PRESETS.find((p) => p.id === defaultNicheId) ?? NICHE_PRESETS[0];
+  const [selectedPreset, setSelectedPreset] = useState<NichePreset>(initialPreset);
   const [messages, setMessages] = useState<ChatMessage[]>([
-    { role: "assistant", content: NICHE_PRESETS[0].initialGreeting },
+    { role: "assistant", content: initialPreset.initialGreeting },
   ]);
   const [bookedSlots, setBookedSlots] = useState<Record<string, BookedSlotInfo>>({});
   const [input, setInput] = useState("");

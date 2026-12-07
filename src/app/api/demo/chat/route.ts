@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getNichePreset, NichePreset } from "@/lib/presets/niches";
-import { buildSystemPrompt, resolveAssistantName } from "@/lib/ai/prompt-builder";
+import { buildSystemPrompt, resolveAssistantName, trimConversationHistory } from "@/lib/ai/prompt-builder";
+import { buildCommercialDemoSystemPrompt } from "@/lib/ai/commercial-demo";
 import { LlmChatMessage, runStructuredChatWithFallback } from "@/lib/ai/json-llm";
 import { checkRateLimit } from "@/lib/security/rate-limit";
+
+const SLOT_RE = /^\d{2}:\d{2}$/;
 
 interface DemoChatBody {
   nicheId?: string;
@@ -10,6 +13,28 @@ interface DemoChatBody {
   message?: string;
   history?: LlmChatMessage[];
   bookedSlots?: string[];
+  flow?: "niche" | "commercial";
+}
+
+function sanitizeHistory(raw: unknown): LlmChatMessage[] {
+  if (!Array.isArray(raw)) return [];
+  const valid: LlmChatMessage[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const obj = item as Record<string, unknown>;
+    if (obj.role !== "user" && obj.role !== "assistant") continue;
+    if (typeof obj.content !== "string") continue;
+    const content = obj.content.trim().slice(0, 600);
+    if (content) valid.push({ role: obj.role, content });
+  }
+  return trimConversationHistory(valid);
+}
+
+function sanitizeBookedSlots(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((s): s is string => typeof s === "string" && SLOT_RE.test(s))
+    .slice(0, 20);
 }
 
 interface DemoActionPayload {
@@ -111,18 +136,27 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const body = (await req.json()) as DemoChatBody;
+    let body: DemoChatBody;
+    try {
+      body = (await req.json()) as DemoChatBody;
+    } catch {
+      return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
+    }
+
     const preset = getNichePreset(body.nicheId ?? "beleza");
     const assistantName = resolveAssistantName(body.assistantName ?? preset.assistantName);
-    const bookedSlots = Array.isArray(body.bookedSlots) ? body.bookedSlots : [];
-    const message = (body.message ?? "").trim().slice(0, 600);
+    const bookedSlots = sanitizeBookedSlots(body.bookedSlots);
+    const message = typeof body.message === "string" ? body.message.trim().slice(0, 600) : "";
 
     if (!message) {
       return NextResponse.json({ error: "Mensagem vazia" }, { status: 400 });
     }
 
-    const systemPrompt = buildSystemPrompt(preset, bookedSlots, assistantName);
-    const history = Array.isArray(body.history) ? body.history : [];
+    const systemPrompt =
+      body.flow === "commercial"
+        ? buildCommercialDemoSystemPrompt({ niche: preset.niche })
+        : buildSystemPrompt(preset, bookedSlots, assistantName);
+    const history = sanitizeHistory(body.history);
 
     const aiResult = await runStructuredChatWithFallback<DemoActionPayload>({
       systemPrompt,
