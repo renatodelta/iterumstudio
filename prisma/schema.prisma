@@ -1,0 +1,159 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Business {
+  id                  String   @id @default(uuid())
+  slug                String   @unique
+  name                String
+  niche               String   // ex: "barbearia", "psicologia", "estetica", "advocacia", "petshop"
+  assistantName       String   @default("Clara") @map("assistant_name")
+  clientLabel         String   @default("Cliente") @map("client_label") // ex: "Paciente", "Cliente", "Tutor"
+  aiTone              String   @default("cordial, objetivo e acolhedor") @map("ai_tone")
+  intakeQuestions     String   @default("[]") @map("intake_questions") // JSON array de perguntas extras
+  phone               String?
+  email               String   @unique
+  address             String?
+  minCancelHours      Int      @default(2) @map("min_cancel_hours")
+  reminderHoursBefore Int      @default(24) @map("reminder_hours_before")
+  isDemo              Boolean  @default(false) @map("is_demo")
+  status              String   @default("ACTIVE")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  whatsappConfig BusinessWhatsAppConfig?
+  services       Service[]
+  professionals  Professional[]
+  customers      Customer[]
+  appointments   Appointment[]
+  waitlists      Waitlist[]
+  messages       Message[]
+
+  @@map("businesses")
+}
+
+model BusinessWhatsAppConfig {
+  id                 String   @id @default(uuid())
+  businessId         String   @unique @map("business_id")
+  wabaId             String   @map("waba_id")
+  phoneNumberId      String   @unique @map("phone_number_id")
+  displayPhoneNumber String   @map("display_phone_number")
+  systemUserToken    String   @map("system_user_token")
+  isActive           Boolean  @default(true) @map("is_active")
+  createdAt          DateTime @default(now()) @map("created_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("business_whatsapp_configs")
+}
+
+model Service {
+  id              String   @id @default(uuid())
+  businessId      String   @map("business_id")
+  name            String
+  description     String?
+  durationMinutes Int      @default(30) @map("duration_minutes")
+  priceCents      Int?     @map("price_cents")
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  business     Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@map("services")
+}
+
+model Professional {
+  id                  String   @id @default(uuid())
+  businessId          String   @map("business_id")
+  name                String
+  role                String?
+  workingHours        String   @default("{\"1\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"2\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"3\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"4\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"5\":{\"active\":true,\"start\":\"09:00\",\"end\":\"18:00\",\"lunchStart\":\"12:00\",\"lunchEnd\":\"13:00\"},\"6\":{\"active\":false,\"start\":\"09:00\",\"end\":\"13:00\",\"lunchStart\":\"\",\"lunchEnd\":\"\"},\"0\":{\"active\":false,\"start\":\"09:00\",\"end\":\"13:00\",\"lunchStart\":\"\",\"lunchEnd\":\"\"}}") @map("working_hours")
+  googleCalendarId    String?  @map("google_calendar_id")
+  googleCalendarToken String?  @map("google_calendar_token")
+  active              Boolean  @default(true)
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  business     Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+
+  @@map("professionals")
+}
+
+model Customer {
+  id             String    @id @default(uuid())
+  businessId     String    @map("business_id")
+  name           String
+  phone          String
+  email          String?
+  customFields   String    @default("{}") @map("custom_fields") // JSON com respostas específicas do nicho
+  notes          String?
+  humanHandoff   Boolean   @default(false) @map("human_handoff")
+  humanHandoffAt DateTime? @map("human_handoff_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+
+  business     Business      @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  appointments Appointment[]
+  messages     Message[]
+  waitlists    Waitlist[]
+
+  @@unique([businessId, phone])
+  @@map("customers")
+}
+
+model Appointment {
+  id             String    @id @default(uuid())
+  businessId     String    @map("business_id")
+  customerId     String    @map("customer_id")
+  serviceId      String    @map("service_id")
+  professionalId String    @map("professional_id")
+  startTime      DateTime  @map("start_time")
+  endTime        DateTime  @map("end_time")
+  status         String    @default("AGENDADO") // AGENDADO, CONFIRMADO, CANCELADO, REMARCADO
+  googleEventId  String?   @map("google_event_id")
+  notes          String?
+  reminderSentAt DateTime? @map("reminder_sent_at")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+
+  business     Business     @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer     Customer     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  service      Service      @relation(fields: [serviceId], references: [id])
+  professional Professional @relation(fields: [professionalId], references: [id])
+
+  @@map("appointments")
+}
+
+model Waitlist {
+  id            String   @id @default(uuid())
+  businessId    String   @map("business_id")
+  customerId    String   @map("customer_id")
+  preferredDate String?  @map("preferred_date")
+  notes         String?
+  notified      Boolean  @default(false)
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("waitlists")
+}
+
+model Message {
+  id         String   @id @default(uuid())
+  businessId String   @map("business_id")
+  customerId String   @map("customer_id")
+  direction  String   // INBOUND, OUTBOUND
+  content    String
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
