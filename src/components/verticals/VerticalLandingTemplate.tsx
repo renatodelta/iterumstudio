@@ -1,9 +1,16 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles } from "lucide-react";
 import { InteractiveShowroom } from "@/components/demo/InteractiveShowroom";
+import {
+  BeautyComboPreview,
+  EducationPolicyPreview,
+  HealthRecurrencePreview,
+} from "@/components/verticals/VerticalHeroPreview";
 import type { VerticalTheme } from "@/lib/presets/niche-themes";
 
 export function VerticalLandingTemplate({ theme }: { theme: VerticalTheme }) {
+  const isCenteredHero = theme.id === "saude";
+
   return (
     <main className="relative min-h-screen overflow-x-hidden bg-[#080B18] text-white">
       <div
@@ -15,54 +22,54 @@ export function VerticalLandingTemplate({ theme }: { theme: VerticalTheme }) {
         className="tech-grid pointer-events-none fixed inset-0 opacity-85"
       />
 
-      {/* Header Glassmórfico */}
+      {/* Header isolado da vertical (sem referências cruzadas a outros nichos) */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-[#080B18]/75 backdrop-blur-xl">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-3">
+          <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-xs font-extrabold tracking-tight text-[#080B18] shadow-md">
               IS
             </div>
-            <span className="text-lg font-extrabold tracking-tight text-white">
-              Iterum Studio
-            </span>
-          </Link>
+            <div className="flex items-center gap-2">
+              <span className="text-base font-extrabold tracking-tight text-white sm:text-lg">
+                Iterum Studio
+              </span>
+              <span
+                className={`hidden rounded-full border px-2.5 py-0.5 text-[11px] font-semibold sm:inline-flex ${theme.badgeClass}`}
+              >
+                {theme.preset.label}
+              </span>
+            </div>
+          </div>
 
-          <nav className="hidden items-center gap-6 text-sm text-zinc-300 md:flex">
-            <Link href="/beleza" className="transition hover:text-white">
-              Beleza
+          <div className="flex items-center gap-3">
+            <a
+              href="#demo-sofia"
+              className="hidden text-sm font-medium text-zinc-300 transition hover:text-white sm:inline-block"
+            >
+              Simulador da Sofia
+            </a>
+            <Link
+              href="/plano"
+              className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${theme.primaryButtonClass}`}
+            >
+              7 dias grátis
+              <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/professores" className="transition hover:text-white">
-              Professores
-            </Link>
-            <Link href="/saude" className="transition hover:text-white">
-              Saúde
-            </Link>
-            <Link href="/plano" className="transition hover:text-white">
-              Planos
-            </Link>
-          </nav>
-
-          <Link
-            href="/plano"
-            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${theme.primaryButtonClass}`}
-          >
-            7 dias grátis
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+          </div>
         </div>
       </header>
 
-      {/* Hero */}
-      <section className="relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-14 sm:px-6 sm:pt-20">
-        <div className="mx-auto max-w-3xl text-center">
+      {/* Hero distinto por vertical */}
+      {isCenteredHero ? (
+        <section className="relative z-10 mx-auto max-w-5xl px-4 pb-12 pt-14 text-center sm:px-6 sm:pt-20">
           <span
             className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold uppercase tracking-wider ${theme.badgeClass}`}
           >
-            <Sparkles className="h-3.5 w-3.5" />
+            <ShieldCheck className="h-3.5 w-3.5" />
             {theme.eyebrow}
           </span>
 
-          <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+          <h1 className="mx-auto mt-6 max-w-3xl text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
             {theme.headline}
           </h1>
 
@@ -86,12 +93,59 @@ export function VerticalLandingTemplate({ theme }: { theme: VerticalTheme }) {
             </a>
           </div>
 
-          <p className="mt-4 flex items-center justify-center gap-2 text-xs text-zinc-400">
-            <ShieldCheck className={`h-4 w-4 ${theme.accentTextClass}`} />
-            7 dias grátis sem cartão de crédito • Você pode personalizar o nome da assistente depois
-          </p>
-        </div>
-      </section>
+          <HealthRecurrencePreview />
+        </section>
+      ) : (
+        <section className="relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-12 sm:px-6 sm:pt-18">
+          <div className="grid items-center gap-10 lg:grid-cols-12">
+            <div className="lg:col-span-7">
+              <span
+                className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold uppercase tracking-wider ${theme.badgeClass}`}
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                {theme.eyebrow}
+              </span>
+
+              <h1 className="mt-5 max-w-2xl text-3xl font-extrabold tracking-tight text-white sm:text-5xl sm:leading-[1.12]">
+                {theme.headline}
+              </h1>
+
+              <p className="mt-5 max-w-xl text-base leading-relaxed text-zinc-300 sm:text-lg">
+                {theme.subheadline}
+              </p>
+
+              <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+                <Link
+                  href="/plano"
+                  className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-bold transition ${theme.primaryButtonClass}`}
+                >
+                  {theme.ctaLabel}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+                <a
+                  href="#demo-sofia"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/5 px-6 py-3.5 text-sm font-semibold text-zinc-100 transition hover:bg-white/10"
+                >
+                  Testar a Sofia ao vivo
+                </a>
+              </div>
+
+              <p className="mt-4 flex items-center gap-2 text-xs text-zinc-400">
+                <ShieldCheck className={`h-4 w-4 ${theme.accentTextClass}`} />
+                7 dias grátis sem cartão de crédito • Nome da assistente configurável no painel
+              </p>
+            </div>
+
+            <div className="lg:col-span-5">
+              {theme.id === "beleza" ? (
+                <BeautyComboPreview />
+              ) : (
+                <EducationPolicyPreview />
+              )}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Benefícios da Vertical */}
       <section className="relative z-10 mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -115,19 +169,22 @@ export function VerticalLandingTemplate({ theme }: { theme: VerticalTheme }) {
         </div>
       </section>
 
-      {/* Showroom Interativo da Sofia */}
+      {/* Showroom Interativo travado na vertical (sem abas de outros nichos) */}
       <section id="demo-sofia" className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-6">
         <div className="mb-8 text-center">
           <h2 className="text-2xl font-extrabold text-white sm:text-3xl">
-            Veja a Sofia atendendo em{" "}
-            <span className={theme.accentTextClass}>{theme.preset.label}</span>
+            Converse com a Sofia agora
           </h2>
           <p className="mt-2 text-sm text-zinc-300">
-            Simulação real das regras de agenda deste nicho. Envie uma mensagem abaixo para testar.
+            Simulação real das regras de agenda para{" "}
+            <span className={`font-semibold ${theme.accentTextClass}`}>
+              {theme.preset.label}
+            </span>
+            .
           </p>
         </div>
 
-        <InteractiveShowroom defaultNicheId={theme.id} />
+        <InteractiveShowroom defaultNicheId={theme.id} lockNiche />
       </section>
 
       {/* Prova / Rodapé CTA */}
@@ -136,7 +193,9 @@ export function VerticalLandingTemplate({ theme }: { theme: VerticalTheme }) {
           <p className="text-base italic leading-relaxed text-zinc-200 sm:text-lg">
             &ldquo;{theme.proofQuote.text}&rdquo;
           </p>
-          <p className={`mt-3 text-xs font-semibold uppercase tracking-wider ${theme.accentTextClass}`}>
+          <p
+            className={`mt-3 text-xs font-semibold uppercase tracking-wider ${theme.accentTextClass}`}
+          >
             {theme.proofQuote.author}
           </p>
 

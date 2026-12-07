@@ -26,8 +26,10 @@ interface BookedSlotInfo {
 
 export function InteractiveShowroom({
   defaultNicheId = "beleza",
+  lockNiche = false,
 }: {
   defaultNicheId?: string;
+  lockNiche?: boolean;
 } = {}) {
   const initialPreset =
     NICHE_PRESETS.find((p) => p.id === defaultNicheId) ?? NICHE_PRESETS[0];
@@ -120,25 +122,27 @@ export function InteractiveShowroom({
 
   return (
     <div className="space-y-6">
-      {/* Seletor de Nicho */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        {NICHE_PRESETS.map((preset) => {
-          const active = preset.id === selectedPreset.id;
-          return (
-            <button
-              key={preset.id}
-              onClick={() => handleSelectNiche(preset)}
-              className={`rounded-full px-4 py-2 text-xs font-bold tracking-wide transition ${
-                active
-                  ? "bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white shadow-lg shadow-[#F97316]/25"
-                  : "border border-white/15 bg-white/[0.05] text-zinc-300 backdrop-blur hover:border-white/30 hover:text-white"
-              }`}
-            >
-              {preset.label}
-            </button>
-          );
-        })}
-      </div>
+      {/* Seletor de Nicho (oculto quando lockNiche = true nas LPs dedicadas) */}
+      {!lockNiche && (
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          {NICHE_PRESETS.map((preset) => {
+            const active = preset.id === selectedPreset.id;
+            return (
+              <button
+                key={preset.id}
+                onClick={() => handleSelectNiche(preset)}
+                className={`rounded-full px-4 py-2 text-xs font-bold tracking-wide transition ${
+                  active
+                    ? "bg-gradient-to-r from-[#F97316] to-[#EA580C] text-white shadow-lg shadow-[#F97316]/25"
+                    : "border border-white/15 bg-white/[0.05] text-zinc-300 backdrop-blur hover:border-white/30 hover:text-white"
+                }`}
+              >
+                {preset.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Grid Glassmórfico: Simulador + Agenda */}
       <div className="grid gap-6 lg:grid-cols-12">
