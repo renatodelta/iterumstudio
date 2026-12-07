@@ -3,13 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --arch-primary: #caa05c;
-  --arch-primary-lighter: #f5f4f1;
-  --arch-primary-light: #dfcd95;
-  --arch-primary-dark: #796f51;
-  --arch-body: #4b535d;
-  --arch-dark: #202a34;
-  --arch-darker: #121c27;
+  --floka-bg: #141414;
+  --floka-surface: #1c1c1e;
+  --floka-green: #22e55a;
+  --floka-blue: #2563eb;
 }
 
 html {
@@ -17,6 +14,6 @@ html {
 }
 
 body {
-  background-color: #ffffff;
-  color: #4b535d;
+  background-color: #141414;
+  color: #ffffff;
 }

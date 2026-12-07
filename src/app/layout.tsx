@@ -1,18 +1,10 @@
 import type { Metadata } from "next";
-import { Libre_Franklin, Roboto } from "next/font/google";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const roboto = Roboto({
+const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "700"],
-  variable: "--font-roboto",
-  display: "swap",
-});
-
-const libreFranklin = Libre_Franklin({
-  subsets: ["latin"],
-  weight: ["500", "600", "700", "800"],
-  variable: "--font-franklin",
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -28,12 +20,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="pt-BR"
-      className={`${roboto.variable} ${libreFranklin.variable}`}
-    >
+    <html lang="pt-BR">
       <body
-        className={`${roboto.className} min-h-screen bg-white text-[#4B535D] antialiased selection:bg-[#CAA05C]/25 selection:text-[#202A34]`}
+        className={`${plusJakarta.className} min-h-screen bg-[#141414] text-white antialiased selection:bg-[#22E55A]/25 selection:text-[#22E55A]`}
       >
         {children}
       </body>
