@@ -48,6 +48,7 @@ Documento completo de referência: `docs/PLANO_DE_NEGOCIO.md` (meta de lançamen
 - **Blog / SEO (`/blog`):** **fora de escopo no MVP (Dias 1–30)**. Só implementar após validação pós-lançamento dos nichos vencedores, com foco em conteúdo utilitário/fundo de funil (calculadoras de *no-show*, modelos prontos e confiança/LGPD para saúde).
 
 ### 5. Fluxo de Versionamento e GitHub
+- **Conta GitHub padrão:** usar sempre a conta **`renatodelta`** para `github.com` neste projeto (`git config --local credential.https://github.com.username renatodelta`), evitando seleção interativa de conta no `git push`.
 - **Sincronização obrigatória:** Tudo o que for construído, alterado ou documentado neste projeto deve ser commitado e enviado (`git push`) para o repositório online no GitHub (`origin`: `https://github.com/renatodelta/iterumstudio.git`) ao concluir a entrega, mantendo o repositório remoto sempre atualizado.
 
 ### 6. Checklist Obrigatório de Produção (Lembrar proativamente no deploy / configuração de produção)
