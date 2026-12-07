@@ -3,10 +3,10 @@
 @tailwind utilities;
 
 :root {
-  --floka-bg: #141414;
-  --floka-surface: #1c1c1e;
-  --floka-green: #22e55a;
-  --floka-blue: #2563eb;
+  --cosmic-bg: #080b18;
+  --cosmic-purple: #7c3aed;
+  --cosmic-blue: #2563eb;
+  --cosmic-orange: #f97316;
 }
 
 html {
@@ -14,6 +14,13 @@ html {
 }
 
 body {
-  background-color: #141414;
+  background-color: #080b18;
   color: #ffffff;
+}
+
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
