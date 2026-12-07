@@ -3,6 +3,7 @@ import { requireTenant, UnauthorizedError } from '@/lib/auth/tenant-context';
 import { SchedulingRuleError } from '@/lib/scheduling/rules';
 import { modifyAppointment } from '@/lib/scheduling/service';
 import { isUuid, validateModifyAppointment } from '@/lib/scheduling/validation';
+import { checkRateLimit } from '@/lib/security/rate-limit';
 
 export async function PATCH(
   req: NextRequest,
@@ -10,6 +11,13 @@ export async function PATCH(
 ) {
   try {
     const { businessId, db } = await requireTenant();
+    const rate = checkRateLimit(`appointments:modify:${businessId}`, 30, 60_000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Muitas requisições. Tente novamente em instantes.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+      );
+    }
     const { id } = await context.params;
 
     if (!isUuid(id)) {
