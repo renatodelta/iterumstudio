@@ -1,168 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
-import { GoogleGenerativeAI } from "@google/generative-ai";
 import { getNichePreset, NichePreset } from "@/lib/presets/niches";
-import { buildSystemPrompt } from "@/lib/ai/prompt-builder";
-
-interface ChatMessage {
-  role: "user" | "assistant";
-  content: string;
-}
+import { buildSystemPrompt, resolveAssistantName } from "@/lib/ai/prompt-builder";
+import { LlmChatMessage, runStructuredChatWithFallback } from "@/lib/ai/json-llm";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 
 interface DemoChatBody {
-  nicheId: string;
-  message: string;
-  history?: ChatMessage[];
+  nicheId?: string;
+  assistantName?: string;
+  message?: string;
+  history?: LlmChatMessage[];
   bookedSlots?: string[];
 }
 
-interface DemoActionResponse {
+interface DemoActionPayload {
   reply: string;
-  action: "NONE" | "BOOK" | "CANCEL";
+  action: "NONE" | "BOOK" | "CANCEL" | "RESCHEDULE" | "HANDOFF";
   slot?: string;
   serviceName?: string;
   customerName?: string;
+}
+
+interface DemoActionResponse extends DemoActionPayload {
   mode: "openai" | "gemini" | "fallback";
-}
-
-function parseAiJson(rawText: string): Omit<DemoActionResponse, "mode"> {
-  const cleaned = rawText
-    .replace(/^```json\s*/i, "")
-    .replace(/^```\s*/i, "")
-    .replace(/```\s*$/i, "")
-    .trim();
-  return JSON.parse(cleaned) as Omit<DemoActionResponse, "mode">;
-}
-
-async function tryOpenAI(
-  apiKey: string,
-  systemPrompt: string,
-  history: ChatMessage[],
-  message: string
-): Promise<DemoActionResponse | null> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const messages = [
-      { role: "system" as const, content: systemPrompt },
-      ...history.slice(-6).map((m) => ({
-        role: m.role,
-        content: m.content,
-      })),
-      { role: "user" as const, content: message },
-    ];
-
-    const res = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        model: "gpt-4o-mini",
-        temperature: 0.4,
-        response_format: { type: "json_object" },
-        messages,
-      }),
-      signal: controller.signal,
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error("Erro na OpenAI em /api/demo/chat:", res.status, errText);
-      return null;
-    }
-
-    const data = (await res.json()) as {
-      choices?: Array<{ message?: { content?: string | null } }>;
-    };
-    const rawText = data.choices?.[0]?.message?.content?.trim();
-    if (!rawText) return null;
-
-    const parsed = parseAiJson(rawText);
-    return {
-      reply: parsed.reply,
-      action: parsed.action ?? "NONE",
-      slot: parsed.slot,
-      serviceName: parsed.serviceName,
-      customerName: parsed.customerName,
-      mode: "openai",
-    };
-  } catch (error) {
-    console.error("Erro/timeout na OpenAI em /api/demo/chat:", error);
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
-  }
-}
-
-async function tryGemini(
-  apiKey: string,
-  systemPrompt: string,
-  preset: NichePreset,
-  history: ChatMessage[],
-  message: string
-): Promise<DemoActionResponse | null> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({
-      model: "gemini-3.8-flash",
-      systemInstruction: systemPrompt,
-    });
-
-    const historyText = history
-      .slice(-6)
-      .map((m) => `${m.role === "user" ? "Cliente" : preset.assistantName}: ${m.content}`)
-      .join("\n");
-
-    const prompt = historyText
-      ? `Histórico recente:\n${historyText}\n\nNova mensagem do cliente: ${message}`
-      : `Mensagem do cliente: ${message}`;
-
-    const result = await Promise.race([
-      model.generateContent(prompt, { signal: controller.signal }),
-      new Promise<never>((_, reject) =>
-        setTimeout(() => reject(new Error("Gemini timeout (8s)")), 8000)
-      ),
-    ]);
-    const rawText = result.response.text().trim();
-    const parsed = parseAiJson(rawText);
-
-    return {
-      reply: parsed.reply,
-      action: parsed.action ?? "NONE",
-      slot: parsed.slot,
-      serviceName: parsed.serviceName,
-      customerName: parsed.customerName,
-      mode: "gemini",
-    };
-  } catch (aiError) {
-    console.error("Erro/timeout no Gemini em /api/demo/chat:", aiError);
-    return null;
-  } finally {
-    clearTimeout(timeoutId);
-  }
 }
 
 function runFallbackResponder(
   preset: NichePreset,
+  assistantName: string,
   message: string,
   bookedSlots: string[]
 ): DemoActionResponse {
   const lower = message.toLowerCase();
-  const availableSlots = preset.sampleSlots.filter(
-    (s) => !bookedSlots.includes(s)
-  );
+  const availableSlots = preset.sampleSlots.filter((s) => !bookedSlots.includes(s));
+  const mentionedSlot = preset.sampleSlots.find((slot) => lower.includes(slot));
 
-  // Detecta se o usuário mencionou algum horário específico
-  const mentionedSlot = preset.sampleSlots.find((slot) =>
-    lower.includes(slot)
-  );
-
-  // Detecta intenção de cancelamento
   if (lower.includes("cancel") || lower.includes("desmarcar")) {
     if (mentionedSlot && bookedSlots.includes(mentionedSlot)) {
       return {
@@ -179,7 +50,6 @@ function runFallbackResponder(
     };
   }
 
-  // Detecta intenção de valores/serviços
   if (
     lower.includes("valor") ||
     lower.includes("preço") ||
@@ -193,13 +63,12 @@ function runFallbackResponder(
       .map((s) => `• ${s.name}: ${s.priceLabel} (${s.durationMinutes} min)`)
       .join("\n");
     return {
-      reply: `Esses são os nossos serviços no ${preset.businessName}:\n${lista}\n\nHorários livres hoje: ${availableSlots.join(", ")}. Qual você prefere?`,
+      reply: `Esses são os nossos atendimentos no ${preset.businessName}:\n${lista}\n\nHorários livres hoje: ${availableSlots.join(", ")}. Qual você prefere?`,
       action: "NONE",
       mode: "fallback",
     };
   }
 
-  // Detecta agendamento com horário
   if (mentionedSlot) {
     if (bookedSlots.includes(mentionedSlot)) {
       return {
@@ -215,7 +84,7 @@ function runFallbackResponder(
       ) ?? preset.services[0];
 
     return {
-      reply: `Perfeito! Agendei *${matchedService.name}* às *${mentionedSlot}* com ${preset.professionalName}. Você receberá um lembrete automático antes do horário!`,
+      reply: `Perfeito! Agendei *${matchedService.name}* (${matchedService.durationMinutes} min) às *${mentionedSlot}* com ${preset.professionalName}. Você receberá um lembrete automático antes do horário!`,
       action: "BOOK",
       slot: mentionedSlot,
       serviceName: matchedService.name,
@@ -224,61 +93,56 @@ function runFallbackResponder(
     };
   }
 
-  // Resposta padrão orientando horários
   return {
-    reply: `Aqui é ${preset.assistantName} (${preset.businessName}). Temos horários livres hoje às ${availableSlots.join(", ")}. Qual serviço e horário você gostaria de agendar?`,
+    reply: `Aqui é ${assistantName} (${preset.businessName}). Temos horários livres hoje às ${availableSlots.join(", ")}. Qual atendimento e horário você gostaria de agendar?`,
     action: "NONE",
     mode: "fallback",
   };
 }
 
 export async function POST(req: NextRequest) {
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+  const rate = checkRateLimit(`demo:chat:${ip}`, 30, 60_000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: "Muitas mensagens em sequência. Aguarde alguns segundos." },
+      { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } }
+    );
+  }
+
   try {
     const body = (await req.json()) as DemoChatBody;
-    const preset = getNichePreset(body.nicheId);
+    const preset = getNichePreset(body.nicheId ?? "beleza");
+    const assistantName = resolveAssistantName(body.assistantName ?? preset.assistantName);
     const bookedSlots = Array.isArray(body.bookedSlots) ? body.bookedSlots : [];
-    const message = (body.message ?? "").trim();
+    const message = (body.message ?? "").trim().slice(0, 600);
 
     if (!message) {
-      return NextResponse.json(
-        { error: "Mensagem vazia" },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: "Mensagem vazia" }, { status: 400 });
     }
 
-    const systemPrompt = buildSystemPrompt(preset, bookedSlots);
+    const systemPrompt = buildSystemPrompt(preset, bookedSlots, assistantName);
     const history = Array.isArray(body.history) ? body.history : [];
 
-    const openAiKey = process.env.OPENAI_API_KEY;
-    if (openAiKey) {
-      const openAiResponse = await tryOpenAI(
-        openAiKey,
-        systemPrompt,
-        history,
-        message
-      );
-      if (openAiResponse) {
-        return NextResponse.json(openAiResponse);
-      }
+    const aiResult = await runStructuredChatWithFallback<DemoActionPayload>({
+      systemPrompt,
+      history,
+      message,
+      assistantLabel: assistantName,
+    });
+
+    if (aiResult?.data?.reply) {
+      return NextResponse.json({
+        reply: aiResult.data.reply,
+        action: aiResult.data.action ?? "NONE",
+        slot: aiResult.data.slot,
+        serviceName: aiResult.data.serviceName,
+        customerName: aiResult.data.customerName,
+        mode: aiResult.mode,
+      } satisfies DemoActionResponse);
     }
 
-    const geminiKey = process.env.GEMINI_API_KEY;
-    if (geminiKey) {
-      const geminiResponse = await tryGemini(
-        geminiKey,
-        systemPrompt,
-        preset,
-        history,
-        message
-      );
-      if (geminiResponse) {
-        return NextResponse.json(geminiResponse);
-      }
-    }
-
-    return NextResponse.json(
-      runFallbackResponder(preset, message, bookedSlots)
-    );
+    return NextResponse.json(runFallbackResponder(preset, assistantName, message, bookedSlots));
   } catch (error) {
     console.error("Erro no /api/demo/chat:", error);
     return NextResponse.json(
