@@ -117,17 +117,20 @@ export function InteractiveShowroom() {
   return (
     <div className="space-y-6">
       {/* Seletor de Nicho */}
-      <div className="flex flex-wrap items-center justify-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white p-2.5 shadow-sm">
+        <span className="px-2.5 text-xs font-bold uppercase tracking-widest text-[#796F51]">
+          Nicho:
+        </span>
         {NICHE_PRESETS.map((preset) => {
           const active = preset.id === selectedPreset.id;
           return (
             <button
               key={preset.id}
               onClick={() => handleSelectNiche(preset)}
-              className={`rounded-sm px-4 py-2 text-xs font-bold uppercase tracking-widest transition ${
+              className={`rounded-lg px-4 py-2 font-[family-name:var(--font-franklin)] text-xs font-bold uppercase tracking-wider transition ${
                 active
-                  ? "bg-[#D4A85C] text-[#090807] shadow-md shadow-[#D4A85C]/15"
-                  : "border border-[#D4A85C]/25 bg-[#12100E] text-[#B5ABA0] hover:border-[#D4A85C]/60 hover:text-[#F7F3EC]"
+                  ? "bg-[#202A34] text-[#DFCD95] shadow-sm"
+                  : "bg-[#F5F4F1] text-[#4B535D] hover:bg-[#CAA05C]/15 hover:text-[#202A34]"
               }`}
             >
               {preset.label}
@@ -136,20 +139,20 @@ export function InteractiveShowroom() {
         })}
       </div>
 
-      {/* Grid: Simulador WhatsApp + Agenda em Tempo Real */}
+      {/* Grid: Simulador Dark Slate (#121C27) + Agenda Arquitetônica Branca */}
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Simulador WhatsApp */}
-        <div className="flex flex-col overflow-hidden rounded-xl border border-[#D4A85C]/25 bg-[#12100E] shadow-[0_24px_60px_-15px_rgba(0,0,0,0.75)] lg:col-span-6">
-          <div className="flex items-center justify-between border-b border-[#D4A85C]/15 bg-[#0D0B09] px-4 py-3.5">
+        <div className="flex flex-col overflow-hidden rounded-xl border border-[#202A34] bg-[#121C27] shadow-lg lg:col-span-6">
+          <div className="flex items-center justify-between border-b border-white/10 bg-[#202A34] px-4 py-3.5">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#D4A85C]/30 bg-[#D4A85C]/15 text-[#D4A85C]">
-                <MessageSquare className="h-4 w-4" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#CAA05C]/15 text-[#CAA05C]">
+                <MessageSquare className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-[family-name:var(--font-serif)] text-sm font-semibold text-[#F7F3EC]">
+                <p className="font-[family-name:var(--font-franklin)] text-sm font-bold text-white">
                   {selectedPreset.businessName}
                 </p>
-                <p className="text-xs text-[#D4A85C]">
+                <p className="text-xs text-[#DFCD95]">
                   {selectedPreset.assistantName} • Atendente Virtual Online
                 </p>
               </div>
@@ -157,7 +160,7 @@ export function InteractiveShowroom() {
             <button
               onClick={handleResetDemo}
               title="Reiniciar conversa"
-              className="flex items-center gap-1.5 rounded-sm border border-[#D4A85C]/25 px-2.5 py-1.5 text-xs text-[#B5ABA0] transition hover:border-[#D4A85C] hover:text-[#F7F3EC]"
+              className="flex items-center gap-1.5 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs text-[#CBD1D6] transition hover:border-[#CAA05C] hover:text-white"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               Resetar
@@ -165,34 +168,34 @@ export function InteractiveShowroom() {
           </div>
 
           {/* Mensagens */}
-          <div className="flex h-[340px] flex-col gap-3 overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(212,168,92,0.08),_transparent_65%)] p-4">
+          <div className="flex h-[340px] flex-col gap-3 overflow-y-auto bg-[radial-gradient(circle_at_top,_rgba(202,160,92,0.1),_transparent_60%)] p-4">
             {messages.map((msg, idx) => (
               <div
                 key={idx}
                 className={`max-w-[85%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-sm leading-relaxed ${
                   msg.role === "user"
-                    ? "self-end rounded-br-sm bg-[#D4A85C] font-medium text-[#090807]"
-                    : "self-start rounded-bl-sm border border-[#D4A85C]/20 bg-[#1A1612] text-[#F7F3EC]"
+                    ? "self-end rounded-br-sm bg-[#CAA05C] font-medium text-[#121C27]"
+                    : "self-start rounded-bl-sm border border-white/10 bg-[#202A34] text-[#F5F4F1]"
                 }`}
               >
                 {msg.content}
               </div>
             ))}
             {loading && (
-              <div className="self-start rounded-2xl rounded-bl-sm border border-[#D4A85C]/20 bg-[#1A1612] px-3.5 py-2 text-xs text-[#D4A85C]">
+              <div className="self-start rounded-2xl rounded-bl-sm border border-white/10 bg-[#202A34] px-3.5 py-2 text-xs text-[#DFCD95]">
                 {selectedPreset.assistantName} está digitando...
               </div>
             )}
           </div>
 
           {/* Sugestões rápidas */}
-          <div className="flex flex-wrap gap-1.5 border-t border-[#D4A85C]/15 bg-[#0D0B09]/70 px-3 py-2.5">
+          <div className="flex flex-wrap gap-1.5 border-t border-white/10 bg-[#202A34]/60 px-3 py-2.5">
             {selectedPreset.suggestedPrompts.map((prompt) => (
               <button
                 key={prompt}
                 onClick={() => sendMessage(prompt)}
                 disabled={loading}
-                className="rounded-sm border border-[#D4A85C]/20 bg-[#171411] px-2.5 py-1 text-xs text-[#B5ABA0] transition hover:border-[#D4A85C] hover:text-[#E5C17B] disabled:opacity-50"
+                className="rounded-lg border border-white/15 bg-[#121C27] px-2.5 py-1 text-xs text-[#CBD1D6] transition hover:border-[#CAA05C] hover:text-[#DFCD95] disabled:opacity-50"
               >
                 {prompt}
               </button>
@@ -205,19 +208,19 @@ export function InteractiveShowroom() {
               e.preventDefault();
               sendMessage();
             }}
-            className="flex items-center gap-2 border-t border-[#D4A85C]/15 bg-[#0D0B09] p-3"
+            className="flex items-center gap-2 border-t border-white/10 bg-[#202A34] p-3"
           >
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={`Converse como um ${selectedPreset.clientLabel.toLowerCase()}...`}
-              className="flex-1 rounded-sm border border-[#D4A85C]/20 bg-[#171411] px-3.5 py-2.5 text-sm text-[#F7F3EC] placeholder-[#7C7267] outline-none focus:border-[#D4A85C]"
+              className="flex-1 rounded-lg border border-white/15 bg-[#121C27] px-3.5 py-2.5 text-sm text-white placeholder-[#A6B0BA] outline-none focus:border-[#CAA05C]"
             />
             <button
               type="submit"
               disabled={loading || !input.trim()}
-              className="flex h-10 w-10 items-center justify-center rounded-sm bg-[#D4A85C] text-[#090807] transition hover:bg-[#E5C17B] disabled:opacity-50"
+              className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#CAA05C] text-[#121C27] transition hover:bg-[#DFCD95] disabled:opacity-50"
             >
               <Send className="h-4 w-4" />
             </button>
@@ -225,21 +228,23 @@ export function InteractiveShowroom() {
         </div>
 
         {/* Agenda em Tempo Real + Ficha Técnica */}
-        <div className="flex flex-col gap-4 lg:col-span-6">
-          <div className="rounded-xl border border-[#D4A85C]/25 bg-[#12100E] p-5">
+        <div className="flex flex-col gap-5 lg:col-span-6">
+          <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
             <div className="mb-4 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <Calendar className="h-5 w-5 text-[#D4A85C]" />
+                <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#F5F4F1] text-[#796F51]">
+                  <Calendar className="h-5 w-5" />
+                </div>
                 <div>
-                  <h3 className="font-[family-name:var(--font-serif)] text-base font-semibold text-[#F7F3EC]">
+                  <h3 className="font-[family-name:var(--font-franklin)] text-sm font-bold text-[#202A34]">
                     Agenda em Tempo Real — {selectedPreset.professionalName}
                   </h3>
-                  <p className="text-xs text-[#B5ABA0]">
+                  <p className="text-xs text-[#4B535D]">
                     {selectedPreset.professionalRole}
                   </p>
                 </div>
               </div>
-              <span className="rounded-sm border border-[#D4A85C]/30 bg-[#D4A85C]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#D4A85C]">
+              <span className="rounded-full bg-[#F5F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#796F51]">
                 Sincronizada
               </span>
             </div>
@@ -252,28 +257,30 @@ export function InteractiveShowroom() {
                     key={slot}
                     className={`rounded-lg border p-3 transition ${
                       booked
-                        ? "border-[#D4A85C] bg-[#D4A85C]/15"
-                        : "border-[#D4A85C]/15 bg-[#0D0B09]"
+                        ? "border-[#CAA05C] bg-[#CAA05C]/10"
+                        : "border-[#E5E7EB] bg-[#F7F8F9]"
                     }`}
                   >
                     <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-sm font-semibold text-[#F7F3EC]">
+                      <span className="flex items-center gap-1.5 text-sm font-bold text-[#202A34]">
                         <Clock
                           className={`h-3.5 w-3.5 ${
-                            booked ? "text-[#D4A85C]" : "text-[#7C7267]"
+                            booked ? "text-[#CAA05C]" : "text-[#A6B0BA]"
                           }`}
                         />
                         {slot}
                       </span>
                       {booked ? (
-                        <CheckCircle2 className="h-4 w-4 text-[#D4A85C]" />
+                        <CheckCircle2 className="h-4 w-4 text-[#CAA05C]" />
                       ) : (
-                        <span className="text-[11px] text-[#7C7267]">Livre</span>
+                        <span className="text-[11px] text-[#A6B0BA]">Livre</span>
                       )}
                     </div>
                     <p
                       className={`mt-1.5 truncate text-xs ${
-                        booked ? "font-medium text-[#E5C17B]" : "text-[#B5ABA0]"
+                        booked
+                          ? "font-semibold text-[#796F51]"
+                          : "text-[#4B535D]"
                       }`}
                     >
                       {booked ? booked.serviceName : "Disponível"}
@@ -285,24 +292,24 @@ export function InteractiveShowroom() {
           </div>
 
           {/* Card de Configuração White-label */}
-          <div className="rounded-xl border border-[#D4A85C]/25 bg-[#12100E] p-5">
-            <div className="mb-3 flex items-center gap-2">
-              <Sparkles className="h-4 w-4 text-[#D4A85C]" />
-              <h3 className="font-[family-name:var(--font-serif)] text-base font-semibold text-[#F7F3EC]">
+          <div className="rounded-xl border border-[#E5E7EB] bg-white p-6 shadow-sm">
+            <div className="mb-3.5 flex items-center gap-2">
+              <Sparkles className="h-4 w-4 text-[#CAA05C]" />
+              <h3 className="font-[family-name:var(--font-franklin)] text-sm font-bold text-[#202A34]">
                 O que é formatado para este nicho
               </h3>
             </div>
 
-            <div className="space-y-3 text-xs text-[#B5ABA0]">
+            <div className="space-y-3 text-xs text-[#4B535D]">
               <div>
-                <span className="uppercase tracking-wider text-[#7C7267]">
+                <span className="font-semibold uppercase tracking-wider text-[#796F51]">
                   Serviços &amp; Duração:
                 </span>
                 <div className="mt-1.5 flex flex-wrap gap-1.5">
                   {selectedPreset.services.map((s) => (
                     <span
                       key={s.id}
-                      className="rounded-sm border border-[#D4A85C]/20 bg-[#0D0B09] px-2.5 py-1 text-[#F7F3EC]"
+                      className="rounded-lg border border-[#E5E7EB] bg-[#F7F8F9] px-2.5 py-1 font-medium text-[#202A34]"
                     >
                       {s.name} • {s.durationMinutes}m ({s.priceLabel})
                     </span>
@@ -311,22 +318,22 @@ export function InteractiveShowroom() {
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-1">
-                <div className="rounded-lg border border-[#D4A85C]/15 bg-[#0D0B09] p-3">
-                  <p className="text-[#7C7267]">Chamamos o cliente de</p>
-                  <p className="mt-0.5 font-semibold text-[#F7F3EC]">
+                <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8F9] p-3">
+                  <p className="text-[#4B535D]">Chamamos o cliente de</p>
+                  <p className="mt-0.5 font-bold text-[#202A34]">
                     {selectedPreset.clientLabel}
                   </p>
                 </div>
-                <div className="rounded-lg border border-[#D4A85C]/15 bg-[#0D0B09] p-3">
-                  <p className="text-[#7C7267]">Regra de cancelamento</p>
-                  <p className="mt-0.5 font-semibold text-[#F7F3EC]">
+                <div className="rounded-lg border border-[#E5E7EB] bg-[#F7F8F9] p-3">
+                  <p className="text-[#4B535D]">Regra de cancelamento</p>
+                  <p className="mt-0.5 font-bold text-[#202A34]">
                     Mín. {selectedPreset.minCancelHours}h antes
                   </p>
                 </div>
               </div>
 
-              <div className="flex items-start gap-2 rounded-lg border border-[#D4A85C]/25 bg-[#D4A85C]/10 p-3 text-[#E5C17B]">
-                <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#D4A85C]" />
+              <div className="flex items-start gap-2.5 rounded-lg border border-[#CAA05C]/30 bg-[#F5F4F1] p-3.5 text-[#202A34]">
+                <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#796F51]" />
                 <p>
                   <strong>100% White-label:</strong> quando você contrata o{" "}
                   <strong>Iterum Studio</strong>, seu cliente final conversa no

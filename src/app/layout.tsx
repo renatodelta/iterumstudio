@@ -1,30 +1,18 @@
 import type { Metadata } from "next";
-import {
-  Cormorant_Garamond,
-  Playfair_Display,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { Libre_Franklin, Roboto } from "next/font/google";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const roboto = Roboto({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
+  weight: ["400", "500", "700"],
+  variable: "--font-roboto",
   display: "swap",
 });
 
-const playfair = Playfair_Display({
+const libreFranklin = Libre_Franklin({
   subsets: ["latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  style: ["italic", "normal"],
-  variable: "--font-script",
+  weight: ["500", "600", "700", "800"],
+  variable: "--font-franklin",
   display: "swap",
 });
 
@@ -42,10 +30,10 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${plusJakarta.variable} ${playfair.variable} ${cormorant.variable}`}
+      className={`${roboto.variable} ${libreFranklin.variable}`}
     >
       <body
-        className={`${plusJakarta.className} min-h-screen bg-[#090807] text-[#F7F3EC] antialiased selection:bg-[#D4A85C]/30 selection:text-[#E5C17B]`}
+        className={`${roboto.className} min-h-screen bg-white text-[#4B535D] antialiased selection:bg-[#CAA05C]/25 selection:text-[#202A34]`}
       >
         {children}
       </body>

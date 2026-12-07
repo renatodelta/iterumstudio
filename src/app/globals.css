@@ -3,10 +3,13 @@
 @tailwind utilities;
 
 :root {
-  --luxury-bg: #090807;
-  --luxury-surface: #12100e;
-  --luxury-gold: #d4a85c;
-  --luxury-gold-light: #e5c17b;
+  --arch-primary: #caa05c;
+  --arch-primary-lighter: #f5f4f1;
+  --arch-primary-light: #dfcd95;
+  --arch-primary-dark: #796f51;
+  --arch-body: #4b535d;
+  --arch-dark: #202a34;
+  --arch-darker: #121c27;
 }
 
 html {
@@ -14,6 +17,6 @@ html {
 }
 
 body {
-  background-color: #090807;
-  color: #f7f3ec;
+  background-color: #ffffff;
+  color: #4b535d;
 }
