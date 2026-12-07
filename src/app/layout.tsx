@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "Iterum Studio — Atendente Virtual e Agenda Inteligente sob medida",
@@ -14,7 +21,9 @@ export default function RootLayout({
 }) {
   return (
     <html lang="pt-BR">
-      <body className="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+      <body
+        className={`${plusJakarta.className} min-h-screen bg-white text-[#11181C] antialiased selection:bg-[#009975]/20 selection:text-[#007D5F]`}
+      >
         {children}
       </body>
     </html>
