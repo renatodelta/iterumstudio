@@ -7,24 +7,39 @@ generator client {
   provider = "prisma-client-js"
 }
 
+enum Niche {
+  BEAUTY
+  EDUCATION
+  HEALTH
+}
+
+enum PlanStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
 model Business {
-  id                  String   @id @default(uuid())
-  slug                String   @unique
+  id                  String     @id @default(uuid())
+  slug                String     @unique
   name                String
-  niche               String   // ex: "barbearia", "psicologia", "estetica", "advocacia", "petshop"
-  assistantName       String   @default("Clara") @map("assistant_name")
-  clientLabel         String   @default("Cliente") @map("client_label") // ex: "Paciente", "Cliente", "Tutor"
-  aiTone              String   @default("cordial, objetivo e acolhedor") @map("ai_tone")
-  intakeQuestions     String   @default("[]") @map("intake_questions") // JSON array de perguntas extras
+  niche               Niche      @default(BEAUTY)
+  assistantName       String     @default("Sofia") @map("assistant_name")
+  clientLabel         String     @default("Cliente") @map("client_label") // ex: "Paciente", "Aluno", "Cliente"
+  aiTone              String     @default("cordial, objetivo e acolhedor") @map("ai_tone")
+  intakeQuestions     String     @default("[]") @map("intake_questions") // JSON array de perguntas extras
   phone               String?
-  email               String   @unique
+  email               String     @unique
   address             String?
-  minCancelHours      Int      @default(2) @map("min_cancel_hours")
-  reminderHoursBefore Int      @default(24) @map("reminder_hours_before")
-  isDemo              Boolean  @default(false) @map("is_demo")
-  status              String   @default("ACTIVE")
-  createdAt           DateTime @default(now()) @map("created_at")
-  updatedAt           DateTime @updatedAt @map("updated_at")
+  minCancelHours      Int        @default(2) @map("min_cancel_hours")
+  reminderHoursBefore Int        @default(24) @map("reminder_hours_before")
+  isDemo              Boolean    @default(false) @map("is_demo")
+  status              String     @default("ACTIVE")
+  planStatus          PlanStatus @default(TRIAL) @map("plan_status")
+  trialEndsAt         DateTime?  @map("trial_ends_at")
+  createdAt           DateTime   @default(now()) @map("created_at")
+  updatedAt           DateTime   @updatedAt @map("updated_at")
 
   whatsappConfig BusinessWhatsAppConfig?
   services       Service[]
