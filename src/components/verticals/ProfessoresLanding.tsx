@@ -5,12 +5,13 @@ import Link from "next/link";
 import {
   ArrowRight,
   BookOpen,
-  CalendarX2,
-  CheckCircle2,
-  Clock,
+  CalendarClock,
+  GraduationCap,
   Lock,
+  MessageCircle,
   Repeat,
-  ShieldCheck,
+  Trophy,
+  Video,
 } from "lucide-react";
 import { InteractiveShowroom } from "@/components/demo/InteractiveShowroom";
 
@@ -20,252 +21,286 @@ export function ProfessoresLanding() {
   const allowed = hoursBefore >= minHours;
 
   return (
-    <main className="min-h-screen bg-[#F8FAFC] text-[#0F172A]">
-      {/* Header Crisp SaaS */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur-md">
+    <main className="min-h-screen bg-white text-[#1E3A8A]">
+      {/* Navbar Educacional Limpa */}
+      <header className="sticky top-0 z-30 border-b border-blue-100 bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2563EB] text-xs font-extrabold text-white">
-              IS
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1E3A8A] text-white">
+              <GraduationCap className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-base font-bold tracking-tight text-slate-900">
-                Iterum Studio
+              <span className="block text-sm font-extrabold leading-tight text-[#1E3A8A]">
+                Sofia • Aulas Particulares
               </span>
-              <span className="ml-2 rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-blue-700">
-                Para Professores
+              <span className="block text-[11px] text-slate-500">
+                por Iterum Studio
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <a
-              href="#simulador-professores"
-              className="hidden text-sm font-medium text-slate-600 transition hover:text-slate-900 sm:inline-block"
-            >
-              Simular WhatsApp
+          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 md:flex">
+            <a href="#inicio" className="hover:text-[#1E40AF]">
+              Início
             </a>
-            <Link
-              href="/plano"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[#1D4ED8]"
-            >
-              Testar 7 dias grátis
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
+            <a href="#regras" className="hover:text-[#1E40AF]">
+              Regras
+            </a>
+            <a href="#depoimentos" className="hover:text-[#1E40AF]">
+              Depoimentos
+            </a>
+            <a href="#simulador-professores" className="hover:text-[#1E40AF]">
+              Simulador
+            </a>
+          </nav>
+
+          <Link
+            href="/plano"
+            className="rounded-full bg-[#2563EB] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+          >
+            Testar 7 dias grátis
+          </Link>
         </div>
       </header>
 
-      {/* Hero Estruturado */}
-      <section className="mx-auto max-w-6xl px-4 pb-14 pt-12 sm:px-6 sm:pt-18">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-              <BookOpen className="h-3.5 w-3.5" />
-              Idiomas, Reforço Escolar, Música & Tutoria
-            </div>
-
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-5xl sm:leading-[1.1]">
-              Pare de negociar reposição de aula pelo WhatsApp entre um aluno e outro.
+      {/* Hero Azul-Gelo + Botão Amarelo-Ouro + Foto */}
+      <section
+        id="inicio"
+        className="bg-gradient-to-r from-[#EBF2FF] via-[#F4F8FF] to-[#EBF2FF]"
+      >
+        <div className="mx-auto grid max-w-6xl items-center gap-8 px-4 pb-20 pt-10 sm:px-6 lg:grid-cols-12 lg:pb-24 lg:pt-14">
+          <div className="lg:col-span-6">
+            <h1 className="text-3xl font-extrabold leading-[1.12] tracking-tight text-[#1E3A8A] sm:text-5xl">
+              Agenda sob medida para você e seus alunos!
             </h1>
-
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600 sm:text-lg">
-              A Sofia organiza aulas avulsas, experimentais e pacotes mensais na sua agenda —
-              e aplica sua regra de antecedência mínima automaticamente, sem desgaste.
+            <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+              Organize aulas particulares, experimentais e pacotes mensais no WhatsApp — com
+              bloqueio automático de remarcação fora do prazo.
             </p>
-
-            <ul className="mt-6 space-y-2.5 text-sm font-medium text-slate-700">
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#2563EB]" />
-                Bloqueio automático de remarcações fora do prazo (ex.: 12h ou 24h antes)
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#2563EB]" />
-                Distinção clara entre aula avulsa, experimental e reposição de pacote
-              </li>
-              <li className="flex items-center gap-2.5">
-                <CheckCircle2 className="h-4 w-4 text-[#2563EB]" />
-                7 dias grátis sem cartão de crédito • Nome da assistente personalizável
-              </li>
-            </ul>
-
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+            <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
                 href="/plano"
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2563EB] px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
+                className="inline-flex items-center gap-2 rounded-full bg-[#FACC15] px-7 py-3.5 text-sm font-extrabold text-[#1E3A8A] shadow-md shadow-amber-500/20 transition hover:bg-[#EAB308]"
               >
-                Criar conta grátis (7 dias)
+                Solicite seu teste grátis
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <a
                 href="#simulador-professores"
-                className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+                className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-white px-6 py-3.5 text-sm font-semibold text-[#1E3A8A] transition hover:border-[#2563EB]"
               >
-                Testar Sofia agora
+                Simular WhatsApp
               </a>
             </div>
           </div>
 
-          {/* Simulador de Regra de Antecedência Claro */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-lg shadow-slate-200/60">
-              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                    Simulador de Política
-                  </p>
-                  <p className="text-sm font-bold text-slate-900">
-                    Antecedência mínima configurada: {minHours}h
-                  </p>
-                </div>
-                <Lock className="h-5 w-5 text-[#2563EB]" />
-              </div>
+          <div className="lg:col-span-6">
+            <div className="overflow-hidden rounded-3xl border border-blue-100 bg-white shadow-xl shadow-blue-900/10">
+              <img
+                src="/images/verticals/professores-hero.jpg"
+                alt="Professor particular com agenda organizada"
+                className="h-[280px] w-full object-cover object-center sm:h-[360px]"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
 
-              <p className="mt-4 text-xs font-medium text-slate-600">
-                Clique para testar quando um aluno pede remarcação:
-              </p>
-
-              <div className="mt-3 grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setHoursBefore(18)}
-                  className={`rounded-lg border px-3 py-2.5 text-xs font-bold transition ${
-                    hoursBefore === 18
-                      ? "border-[#2563EB] bg-blue-50 text-blue-800"
-                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  18h antes da aula
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHoursBefore(3)}
-                  className={`rounded-lg border px-3 py-2.5 text-xs font-bold transition ${
-                    hoursBefore === 3
-                      ? "border-[#2563EB] bg-blue-50 text-blue-800"
-                      : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100"
-                  }`}
-                >
-                  3h antes da aula
-                </button>
-              </div>
-
+      {/* 5 Cards Flutuantes (estilo referência Aprender+) */}
+      <section className="relative z-20 mx-auto -mt-12 max-w-5xl px-4 sm:px-6">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5 sm:gap-3">
+          {[
+            { icon: Lock, label: "Antecedência 12h" },
+            { icon: Repeat, label: "Reposições" },
+            { icon: BookOpen, label: "Pacotes Mensais" },
+            { icon: Video, label: "Aulas Online" },
+            { icon: CalendarClock, label: "Lembretes" },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
               <div
-                className={`mt-4 rounded-xl border p-4 text-xs leading-relaxed ${
-                  allowed
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                    : "border-amber-200 bg-amber-50 text-amber-950"
+                key={item.label}
+                className="flex flex-col items-center rounded-2xl border border-blue-100 bg-white px-3 py-5 text-center shadow-lg shadow-blue-900/5"
+              >
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#1E40AF]">
+                  <Icon className="h-5 w-5" />
+                </div>
+                <p className="mt-3 text-xs font-bold text-[#1E3A8A]">
+                  {item.label}
+                </p>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Seção Split: Simulador de Política à Esquerda + Proposta à Direita */}
+      <section id="regras" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          <div className="rounded-3xl border border-blue-100 bg-[#F4F8FF] p-6 shadow-lg shadow-blue-900/5 lg:col-span-6">
+            <div className="flex items-center justify-between border-b border-blue-100 pb-3">
+              <div>
+                <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                  Regra de Antecedência ({minHours}h)
+                </p>
+                <p className="text-sm font-bold text-[#1E3A8A]">
+                  Teste quando um aluno tenta remarcar
+                </p>
+              </div>
+              <Lock className="h-5 w-5 text-[#2563EB]" />
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => setHoursBefore(18)}
+                className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                  hoursBefore === 18
+                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border-blue-200 bg-white text-slate-600 hover:border-[#2563EB]"
                 }`}
               >
-                <p className="font-bold">
-                  {allowed
-                    ? "✓ Remarcação liberada na hora"
-                    : "✕ Bloqueado automaticamente pela regra"}
-                </p>
-                <p className="mt-1">
-                  {allowed
-                    ? "A Sofia envia os horários livres da semana e já atualiza a aula do aluno."
-                    : `"Nosso combinado exige ${minHours}h de antecedência para remarcar sem custo. Quer que eu avise o professor para avaliar uma exceção?"`}
-                </p>
-              </div>
+                18h antes da aula
+              </button>
+              <button
+                type="button"
+                onClick={() => setHoursBefore(3)}
+                className={`rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                  hoursBefore === 3
+                    ? "border-[#2563EB] bg-[#2563EB] text-white"
+                    : "border-blue-200 bg-white text-slate-600 hover:border-[#2563EB]"
+                }`}
+              >
+                3h antes da aula
+              </button>
+            </div>
+
+            <div
+              className={`mt-4 rounded-2xl border p-4 text-xs leading-relaxed ${
+                allowed
+                  ? "border-emerald-200 bg-emerald-50 text-emerald-900"
+                  : "border-amber-200 bg-amber-50 text-amber-950"
+              }`}
+            >
+              <p className="font-bold">
+                {allowed
+                  ? "✓ Remarcação liberada automaticamente"
+                  : "✕ Bloqueado pela regra de antecedência"}
+              </p>
+              <p className="mt-1">
+                {allowed
+                  ? "A Sofia mostra os horários disponíveis da semana e registra a reposição."
+                  : `"Nosso combinado exige ${minHours}h de antecedência para remarcar. Posso acionar o professor para avaliar uma exceção?"`}
+              </p>
             </div>
           </div>
-        </div>
-      </section>
 
-      {/* Bento Grid de Produtividade */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="grid gap-5 md:grid-cols-12">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 md:col-span-7">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB]">
-              <CalendarX2 className="h-5 w-5" />
-            </div>
-            <h2 className="mt-4 text-xl font-bold text-slate-900">
-              Fim do &ldquo;professor, posso jogar minha aula para amanhã?&rdquo;
+          <div className="lg:col-span-6">
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#1E3A8A] sm:text-4xl">
+              Ensino organizado para melhores resultados
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Quando o prazo mínimo expira, você não precisa ser o chato que diz não. A Sofia
-              explica a política com cordialidade e protege sua hora-aula.
+            <p className="mt-4 text-base leading-relaxed text-slate-600">
+              Aulas dinâmicas exigem foco. Deixe a Sofia responder dúvidas sobre horários,
+              confirmar aulas experimentais e aplicar sua política de cancelamento sem desgaste.
             </p>
-          </div>
-
-          <div className="rounded-2xl border border-slate-200 bg-white p-6 md:col-span-5">
-            <div className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-[#2563EB]">
-              <Repeat className="h-5 w-5" />
+            <div className="mt-6">
+              <Link
+                href="/plano"
+                className="inline-flex items-center gap-2 rounded-full bg-[#1E40AF] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1E3A8A]"
+              >
+                Conhecer planos e diferenciais
+                <ArrowRight className="h-4 w-4" />
+              </Link>
             </div>
-            <h2 className="mt-4 text-xl font-bold text-slate-900">
-              Pacotes & Reposições
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              Antes de confirmar, a Sofia identifica se o aluno quer aula experimental, avulsa ou
-              reposição de pacote mensal.
-            </p>
           </div>
         </div>
       </section>
 
-      {/* Comparativo Antes vs Depois */}
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="grid gap-5 md:grid-cols-2">
-          <div className="rounded-2xl border border-slate-200 bg-slate-100/80 p-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Sem organização automática
-            </p>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-600">
-              <li>• Mensagens no intervalo de 10 minutos entre aulas</li>
-              <li>• Aluno desmarca 1h antes e espera reposição gratuita</li>
-              <li>• Planilha manual para lembrar quem já remarcou no mês</li>
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-blue-200 bg-blue-50/70 p-6">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-              Com a Sofia no WhatsApp
-            </p>
-            <ul className="mt-4 space-y-2.5 text-sm font-medium text-slate-800">
-              <li>• Atendimento 24h que fecha aula experimental e reposição sozinho</li>
-              <li>• Regra de antecedência mínima aplicada com educação e firmeza</li>
-              <li>• Lembrete automático antes da aula (online ou presencial)</li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      {/* Simulador Ao Vivo (Dark Container para contraste do chat) */}
+      {/* Depoimentos em 3 Colunas (estilo referência) */}
       <section
-        id="simulador-professores"
-        className="mt-8 bg-[#0F172A] px-4 py-16 text-white sm:px-6"
+        id="depoimentos"
+        className="bg-[#F4F8FF] px-4 py-14 sm:px-6"
       >
         <div className="mx-auto max-w-6xl">
-          <div className="mb-10 text-center">
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sky-300">
-              <Clock className="h-3.5 w-3.5" />
-              Teste em tempo real
-            </p>
-            <h2 className="mt-2 text-2xl font-extrabold sm:text-3xl">
-              Converse com a Sofia como um aluno
-            </h2>
-            <p className="mt-2 text-sm text-slate-300">
-              Experimente pedir uma aula experimental, reposição ou perguntar a política de cancelamento.
-            </p>
-          </div>
+          <h2 className="text-center text-2xl font-extrabold text-[#1E3A8A]">
+            Depoimentos de Professores e Tutores
+          </h2>
 
-          <InteractiveShowroom defaultNicheId="professores" lockNiche />
-
-          <div className="mt-12 flex flex-col items-center gap-3 text-center">
-            <Link
-              href="/plano"
-              className="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-8 py-4 text-sm font-bold text-white shadow-lg transition hover:bg-[#1D4ED8]"
-            >
-              Começar 7 dias grátis sem cartão
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <p className="flex items-center gap-1.5 text-xs text-slate-400">
-              <ShieldCheck className="h-4 w-4 text-sky-300" />
-              Cancele quando quiser durante o período de teste
-            </p>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {[
+              {
+                quote:
+                  "“As aulas ficaram muito mais organizadas e meus alunos já entendem a regra de antecedência na hora.”",
+                name: "Mariana Alves",
+              },
+              {
+                quote:
+                  "“Excelente ferramenta! Parei de perder meus intervalos respondendo mensagem de reposição.”",
+                name: "Carlos Pereira",
+              },
+              {
+                quote:
+                  "“Recomendo! Fiquei muito satisfeita com a praticidade para marcar aulas experimentais.”",
+                name: "Juliana Souza",
+              },
+            ].map((dep) => (
+              <div
+                key={dep.name}
+                className="rounded-2xl border border-blue-100 bg-white p-6 shadow-sm"
+              >
+                <p className="text-sm leading-relaxed text-slate-600">{dep.quote}</p>
+                <p className="mt-4 text-xs font-extrabold text-[#1E3A8A]">
+                  {dep.name}
+                </p>
+              </div>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* Simulador Ao Vivo */}
+      <section
+        id="simulador-professores"
+        className="bg-[#0F172A] px-4 py-14 text-white sm:px-6"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-8 text-center">
+            <h2 className="text-2xl font-extrabold sm:text-3xl">
+              Converse com a Sofia agora
+            </h2>
+            <p className="mt-1 text-sm text-sky-200/80">
+              Simulação real de atendimento para professores particulares
+            </p>
+          </div>
+          <InteractiveShowroom defaultNicheId="professores" lockNiche />
+        </div>
+      </section>
+
+      {/* Faixa CTA Azul-Marinho com Botão Amarelo-Ouro + Footer Branco */}
+      <section className="bg-[#1E3A8A] px-4 py-8 text-white sm:px-6">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 sm:flex-row">
+          <div className="flex items-center gap-3">
+            <Trophy className="h-8 w-8 text-[#FACC15]" />
+            <div>
+              <p className="text-lg font-extrabold">Invista na sua organização!</p>
+              <p className="text-xs text-blue-100">
+                7 dias grátis sem cartão de crédito • Iterum Studio
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/plano"
+            className="inline-flex items-center gap-2 rounded-full bg-[#FACC15] px-6 py-3 text-sm font-extrabold text-[#1E3A8A] shadow-md transition hover:bg-[#EAB308]"
+          >
+            <MessageCircle className="h-4 w-4" />
+            Começar teste grátis
+          </Link>
+        </div>
+      </section>
+
+      <footer className="border-t border-slate-200 bg-white px-4 py-6 text-center text-xs text-slate-500 sm:px-6">
+        © {new Date().getFullYear()} Iterum Studio • Sofia para Professores &amp; Tutores
+      </footer>
     </main>
   );
 }
