@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Calendar,
   CheckCircle2,
@@ -40,6 +40,13 @@ export function InteractiveShowroom({
   const [bookedSlots, setBookedSlots] = useState<Record<string, BookedSlotInfo>>({});
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const messagesContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+  }, [messages, loading]);
 
   function handleSelectNiche(preset: NichePreset) {
     setSelectedPreset(preset);
@@ -174,7 +181,10 @@ export function InteractiveShowroom({
           </div>
 
           {/* Mensagens */}
-          <div className="flex h-[340px] flex-col gap-3 overflow-y-auto p-4">
+          <div
+            ref={messagesContainerRef}
+            className="flex h-[340px] flex-col gap-3 overflow-y-auto p-4 [scrollbar-color:rgba(255,255,255,0.22)_transparent] [scrollbar-width:thin]"
+          >
             {messages.map((msg, idx) => (
               <div
                 key={idx}
