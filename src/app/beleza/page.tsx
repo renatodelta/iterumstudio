@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { VerticalLandingTemplate } from "@/components/verticals/VerticalLandingTemplate";
-import { VERTICAL_THEMES } from "@/lib/presets/niche-themes";
+import { BelezaLanding } from "@/components/verticals/BelezaLanding";
 
 export const metadata: Metadata = {
-  title: "Iterum Studio para Beleza & Estética | Sofia no WhatsApp",
+  title: "Sofia para Beleza & Estética | Iterum Studio",
   description:
     "Atendente virtual Sofia no WhatsApp para cílios, sobrancelhas e estética: soma automática de combos, horários 24h e menos faltas.",
 };
 
 export default function BelezaPage() {
-  return <VerticalLandingTemplate theme={VERTICAL_THEMES.beleza} />;
+  return <BelezaLanding />;
 }
