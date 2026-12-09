@@ -57,7 +57,7 @@ export function SaudeLanding() {
           </nav>
 
           <Link
-            href="/plano"
+            href="/cadastro?nicho=saude"
             className="rounded-full bg-[#0E7452] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#095C40]"
           >
             Testar 7 dias grátis
@@ -81,7 +81,7 @@ export function SaudeLanding() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                href="/plano"
+                href="/cadastro?nicho=saude"
                 className="inline-flex items-center gap-2 rounded-full bg-[#0E7452] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-[#0E7452]/20 transition hover:bg-[#095C40]"
               >
                 Testar 7 dias grátis
@@ -193,7 +193,7 @@ export function SaudeLanding() {
             </p>
             <div className="mt-6">
               <Link
-                href="/plano"
+                href="/cadastro?nicho=saude"
                 className="inline-flex items-center gap-2 rounded-full bg-[#0E7452] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#095C40]"
               >
                 Conhecer planos para consultório
@@ -282,7 +282,7 @@ export function SaudeLanding() {
             </div>
           </div>
           <Link
-            href="/plano"
+            href="/cadastro?nicho=saude"
             className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0E7452] shadow-md transition hover:bg-emerald-50"
           >
             <MessageCircle className="h-4 w-4" />

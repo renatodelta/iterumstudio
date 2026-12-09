@@ -55,7 +55,7 @@ export function ProfessoresLanding() {
           </nav>
 
           <Link
-            href="/plano"
+            href="/cadastro?nicho=professores"
             className="rounded-full bg-[#2563EB] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#1D4ED8]"
           >
             Testar 7 dias grátis
@@ -79,7 +79,7 @@ export function ProfessoresLanding() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                href="/plano"
+                href="/cadastro?nicho=professores"
                 className="inline-flex items-center gap-2 rounded-full bg-[#FACC15] px-7 py-3.5 text-sm font-extrabold text-[#1E3A8A] shadow-md shadow-amber-500/20 transition hover:bg-[#EAB308]"
               >
                 Solicite seu teste grátis
@@ -205,7 +205,7 @@ export function ProfessoresLanding() {
             </p>
             <div className="mt-6">
               <Link
-                href="/plano"
+                href="/cadastro?nicho=professores"
                 className="inline-flex items-center gap-2 rounded-full bg-[#1E40AF] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#1E3A8A]"
               >
                 Conhecer planos e diferenciais
@@ -289,7 +289,7 @@ export function ProfessoresLanding() {
             </div>
           </div>
           <Link
-            href="/plano"
+            href="/cadastro?nicho=professores"
             className="inline-flex items-center gap-2 rounded-full bg-[#FACC15] px-6 py-3 text-sm font-extrabold text-[#1E3A8A] shadow-md transition hover:bg-[#EAB308]"
           >
             <MessageCircle className="h-4 w-4" />

@@ -50,10 +50,10 @@ export default function HomePage() {
           </nav>
 
           <a
-            href="#como-funciona"
+            href="/cadastro"
             className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-black/50 px-4 py-2 text-xs font-semibold text-white backdrop-blur transition hover:border-[#F97316] hover:bg-[#F97316] hover:text-white"
           >
-            Quero no meu negócio
+            Testar 7 dias grátis
             <ArrowRight className="h-3.5 w-3.5" />
           </a>
         </div>

@@ -23,7 +23,9 @@ const RAW_PRISMA_ALLOWLIST = [
   "src/lib/tenant-db.ts", // constrói o client com escopo
   "src/lib/auth/session.ts", // resolve sessão -> tenant
   "src/app/api/auth/login/route.ts", // login por e-mail global
+  "src/app/api/auth/signup/route.ts", // criação inicial de conta/trial
   "src/lib/billing/asaas-webhook.ts", // resolve tenant pela assinatura
+  "src/lib/billing/asaas-checkout.ts", // cria assinatura Asaas vinculada ao tenant
   "src/lib/whatsapp/tenant.ts", // resolve tenant pelo phone_number_id
 ];
 

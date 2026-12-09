@@ -72,7 +72,7 @@ export function BelezaLanding() {
           </nav>
 
           <Link
-            href="/plano"
+            href="/cadastro?nicho=beleza"
             className="rounded-full bg-[#9D174D] px-5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#831843]"
           >
             Testar 7 dias grátis
@@ -96,7 +96,7 @@ export function BelezaLanding() {
             </p>
             <div className="mt-7 flex flex-wrap items-center gap-3">
               <Link
-                href="/plano"
+                href="/cadastro?nicho=beleza"
                 className="inline-flex items-center gap-2 rounded-full bg-[#9D174D] px-7 py-3.5 text-sm font-bold text-white shadow-md shadow-[#9D174D]/25 transition hover:bg-[#831843]"
               >
                 Começar 7 dias grátis
@@ -221,7 +221,7 @@ export function BelezaLanding() {
             </p>
             <div className="mt-6">
               <Link
-                href="/plano"
+                href="/cadastro?nicho=beleza"
                 className="inline-flex items-center gap-2 rounded-full bg-[#9D174D] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#831843]"
               >
                 Conhecer planos e testar grátis
@@ -293,7 +293,7 @@ export function BelezaLanding() {
             </div>
           </div>
           <Link
-            href="/plano"
+            href="/cadastro?nicho=beleza"
             className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-[#9D174D] shadow-md transition hover:bg-rose-50"
           >
             <MessageCircle className="h-4 w-4" />
