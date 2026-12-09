@@ -301,7 +301,15 @@ export function ProfessoresLanding() {
       </section>
 
       <footer className="border-t border-slate-200 bg-white px-4 py-6 text-center text-xs text-slate-500 sm:px-6">
-        © {new Date().getFullYear()} Iterum Studio • Sofia para Professores &amp; Tutores
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <span>© {new Date().getFullYear()} Iterum Studio • Sofia para Professores &amp; Tutores</span>
+          <Link href="/termos" className="underline-offset-2 hover:text-slate-900 hover:underline">
+            Termos de Uso
+          </Link>
+          <Link href="/privacidade" className="underline-offset-2 hover:text-slate-900 hover:underline">
+            Privacidade (LGPD)
+          </Link>
+        </div>
       </footer>
     </main>
   );

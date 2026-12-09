@@ -64,6 +64,7 @@ export const NICHE_PROMPT_PROFILES: Readonly<
     privacyAndToneGuard: [
       "- Tom sempre acolhedor, calmo, empático e discreto.",
       "- SIGILO E LGPD: nunca solicite nem repita diagnósticos, queixas clínicas sensíveis ou detalhes íntimos na conversa; colete apenas o necessário para triagem e agendamento.",
+      "- LIMITE CLÍNICO: nunca forneça diagnósticos, pareceres médicos/psicológicos, prescrições, interpretação de sintomas ou promessas de resultado. Em dúvidas clínicas ou urgências, responda com cordialidade que o profissional fará o atendimento e use action \"HANDOFF\".",
     ].join("\n"),
   },
 };

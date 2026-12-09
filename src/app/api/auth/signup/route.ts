@@ -11,6 +11,7 @@ import { checkRateLimit } from "@/lib/security/rate-limit";
 const VALID_NICHES = new Set<Niche>(["BEAUTY", "EDUCATION", "HEALTH"]);
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const TRIAL_DAYS = 7;
+const CURRENT_TERMS_VERSION = "2026-12-08";
 
 function slugify(value: string): string {
   const base = value
@@ -48,10 +49,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "JSON inválido." }, { status: 400 });
   }
 
-  const { ownerName, businessName, email, password, phone, niche } = (body ?? {}) as Record<
+  const { ownerName, businessName, email, password, phone, niche, acceptedTerms } = (body ?? {}) as Record<
     string,
     unknown
   >;
+
+  if (acceptedTerms !== true) {
+    return NextResponse.json(
+      { error: "É obrigatório aceitar os Termos de Uso e a Política de Privacidade." },
+      { status: 400 }
+    );
+  }
 
   if (typeof ownerName !== "string" || ownerName.trim().length < 2 || ownerName.length > 100) {
     return NextResponse.json({ error: "Informe seu nome completo." }, { status: 400 });
@@ -117,6 +125,8 @@ export async function POST(request: Request) {
         email: normalizedEmail,
         passwordHash,
         role: "OWNER",
+        acceptedTermsAt: new Date(),
+        termsVersion: CURRENT_TERMS_VERSION,
       },
       select: { id: true },
     });

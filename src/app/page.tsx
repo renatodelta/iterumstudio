@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { InteractiveShowroom } from "@/components/demo/InteractiveShowroom";
 import {
   ArrowRight,
@@ -223,7 +224,15 @@ export default function HomePage() {
               <CalendarCheck className="h-4 w-4 text-[#F97316]" />
               <span>Iterum Studio • Plataforma de Atendimento Inteligente</span>
             </div>
-            <span>WhatsApp Business + Google Agenda • White-label</span>
+            <div className="flex flex-wrap items-center gap-4">
+              <Link href="/termos" className="hover:text-white hover:underline">
+                Termos de Uso
+              </Link>
+              <Link href="/privacidade" className="hover:text-white hover:underline">
+                Privacidade (LGPD)
+              </Link>
+              <span>WhatsApp Business + Google Agenda</span>
+            </div>
           </div>
         </div>
       </section>

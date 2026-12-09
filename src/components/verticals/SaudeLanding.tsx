@@ -294,7 +294,15 @@ export function SaudeLanding() {
       </section>
 
       <footer className="border-t border-[#DCECE5] bg-white px-4 py-6 text-center text-xs text-[#4C7A6B] sm:px-6">
-        © {new Date().getFullYear()} Iterum Studio • Sofia para Saúde &amp; Consultórios
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <span>© {new Date().getFullYear()} Iterum Studio • Sofia para Saúde &amp; Consultórios</span>
+          <Link href="/termos" className="underline-offset-2 hover:text-[#0E7452] hover:underline">
+            Termos de Uso
+          </Link>
+          <Link href="/privacidade" className="underline-offset-2 hover:text-[#0E7452] hover:underline">
+            Privacidade (LGPD)
+          </Link>
+        </div>
       </footer>
     </main>
   );

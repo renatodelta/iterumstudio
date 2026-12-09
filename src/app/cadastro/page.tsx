@@ -29,18 +29,23 @@ function CadastroForm() {
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    if (!acceptedTerms) {
+      setError("Você precisa concordar com os Termos de Uso e a Política de Privacidade.");
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ownerName, businessName, phone, email, password, niche }),
+        body: JSON.stringify({ ownerName, businessName, phone, email, password, niche, acceptedTerms }),
       });
       const data = (await res.json()) as {
         error?: string;
@@ -187,6 +192,37 @@ function CadastroForm() {
                 className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/40 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500 focus:border-[#F97316] focus:outline-none"
               />
             </div>
+
+            <label className="flex items-start gap-2.5 text-xs leading-relaxed text-zinc-300">
+              <input
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                required
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-white/20 bg-black/40 accent-[#F97316]"
+              />
+              <span>
+                Li e concordo com os{" "}
+                <Link
+                  href="/termos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#FB923C] underline hover:text-white"
+                >
+                  Termos de Uso
+                </Link>{" "}
+                e a{" "}
+                <Link
+                  href="/privacidade"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#FB923C] underline hover:text-white"
+                >
+                  Política de Privacidade (LGPD)
+                </Link>
+                .
+              </span>
+            </label>
 
             {error && (
               <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200">

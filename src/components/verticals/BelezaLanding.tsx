@@ -305,7 +305,15 @@ export function BelezaLanding() {
       </section>
 
       <footer className="bg-[#4C0D26] px-4 py-6 text-center text-xs text-rose-200/80 sm:px-6">
-        © {new Date().getFullYear()} Iterum Studio • Sofia para Beleza &amp; Estética
+        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <span>© {new Date().getFullYear()} Iterum Studio • Sofia para Beleza &amp; Estética</span>
+          <Link href="/termos" className="underline-offset-2 hover:text-white hover:underline">
+            Termos de Uso
+          </Link>
+          <Link href="/privacidade" className="underline-offset-2 hover:text-white hover:underline">
+            Privacidade (LGPD)
+          </Link>
+        </div>
       </footer>
     </main>
   );
