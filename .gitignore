@@ -10,3 +10,6 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# Documentos societarios e pessoais privados (nao publicar no repositorio publico)
+docs/privado/
