@@ -13,6 +13,7 @@ import {
   Star,
 } from "lucide-react";
 import { InteractiveShowroom } from "@/components/demo/InteractiveShowroom";
+import { MetaViewContent } from "@/components/analytics/MetaViewContent";
 
 const COMBO_SERVICES = [
   { id: "cilios", name: "Extensão de Cílios Volume Brasileiro", minutes: 90, price: 170 },
@@ -39,6 +40,7 @@ export function BelezaLanding() {
 
   return (
     <main className="min-h-screen bg-[#FFF9FB] text-[#3B1726]">
+      <MetaViewContent niche="BEAUTY" label="Beleza & Estética" />
       {/* Navbar Clássica da Referência */}
       <header className="sticky top-0 z-30 border-b border-[#F3DCE4] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">

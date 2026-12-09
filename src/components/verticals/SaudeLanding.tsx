@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { InteractiveShowroom } from "@/components/demo/InteractiveShowroom";
+import { MetaViewContent } from "@/components/analytics/MetaViewContent";
 
 const WEEKLY_SLOTS = [
   { id: "ter-14", label: "Terças • 14:00", dates: ["10/12", "17/12", "24/12", "31/12"] },
@@ -24,6 +25,7 @@ export function SaudeLanding() {
 
   return (
     <main className="min-h-screen bg-white text-[#0D2B22]">
+      <MetaViewContent niche="HEALTH" label="Saúde Autônoma" />
       {/* Navbar Clínica Limpa */}
       <header className="sticky top-0 z-30 border-b border-[#DCECE5] bg-white/95 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5 sm:px-6">

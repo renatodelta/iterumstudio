@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import type { PlanStatus, PlanTier } from "@prisma/client";
 import { ArrowLeft, ArrowRight, Check, CreditCard, ShieldCheck, Sparkles } from "lucide-react";
+import { trackMetaPixel } from "@/components/analytics/MetaPixel";
 import { PLAN_PRICING } from "@/lib/billing/asaas-checkout";
 
 interface AssinaturaClientProps {
@@ -45,6 +46,13 @@ export function AssinaturaClient({
     e.preventDefault();
     setError(null);
     setLoading(true);
+    trackMetaPixel("InitiateCheckout", {
+      content_name: selectedPlan,
+      value: isFounder
+        ? PLAN_PRICING[selectedPlan].founderPrice
+        : PLAN_PRICING[selectedPlan].standardPrice,
+      currency: "BRL",
+    });
     try {
       const res = await fetch("/api/billing/checkout", {
         method: "POST",

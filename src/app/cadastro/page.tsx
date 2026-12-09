@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Niche } from "@prisma/client";
 import { ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
+import { trackMetaPixel } from "@/components/analytics/MetaPixel";
 
 const NICHE_OPTIONS: Array<{ value: Niche; label: string; hint: string }> = [
   { value: "BEAUTY", label: "Beleza & Estética", hint: "Salão, cílios, sobrancelha, estética" },
@@ -41,11 +42,23 @@ function CadastroForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ownerName, businessName, phone, email, password, niche }),
       });
-      const data = (await res.json()) as { error?: string; redirectTo?: string };
+      const data = (await res.json()) as {
+        error?: string;
+        redirectTo?: string;
+        trackingEventId?: string;
+      };
       if (!res.ok) {
         setError(data.error || "Não foi possível criar sua conta.");
         setLoading(false);
         return;
+      }
+      if (data.trackingEventId) {
+        trackMetaPixel("CompleteRegistration", { content_name: niche }, data.trackingEventId);
+        trackMetaPixel(
+          "StartTrial",
+          { content_name: niche, value: 0, currency: "BRL" },
+          `${data.trackingEventId}-trial`
+        );
       }
       router.push(data.redirectTo || "/onboarding");
       router.refresh();

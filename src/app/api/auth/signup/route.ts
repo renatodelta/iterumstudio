@@ -1,6 +1,7 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import type { Niche } from "@prisma/client";
+import { sendMetaCapiEvent } from "@/lib/analytics/meta-capi";
 import { prisma } from "@/lib/prisma";
 import { hashPassword } from "@/lib/auth/password";
 import { SESSION_COOKIE, createSession, sessionCookieOptions } from "@/lib/auth/session";
@@ -147,7 +148,37 @@ export async function POST(request: Request) {
     userAgent: request.headers.get("user-agent"),
   });
 
-  const response = NextResponse.json({ ok: true, redirectTo: "/onboarding" }, { status: 201 });
+  const trackingEventId = randomUUID();
+  const userAgent = request.headers.get("user-agent");
+  const referer = request.headers.get("referer") || undefined;
+
+  await Promise.allSettled([
+    sendMetaCapiEvent({
+      eventName: "CompleteRegistration",
+      eventId: trackingEventId,
+      eventSourceUrl: referer,
+      clientIp: ip,
+      userAgent,
+      email: normalizedEmail,
+      phone: cleanPhone,
+      customData: { content_name: resolvedNiche },
+    }),
+    sendMetaCapiEvent({
+      eventName: "StartTrial",
+      eventId: `${trackingEventId}-trial`,
+      eventSourceUrl: referer,
+      clientIp: ip,
+      userAgent,
+      email: normalizedEmail,
+      phone: cleanPhone,
+      customData: { content_name: resolvedNiche, value: 0, currency: "BRL" },
+    }),
+  ]);
+
+  const response = NextResponse.json(
+    { ok: true, redirectTo: "/onboarding", trackingEventId },
+    { status: 201 }
+  );
   response.cookies.set(SESSION_COOKIE, token, sessionCookieOptions(expiresAt));
   return response;
 }
