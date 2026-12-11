@@ -28,26 +28,26 @@ const MESSAGES: HumanReelMessage[] = [
     sender: "client",
     text: "Oi! Tem horário pra Extensão de Cílios hoje às 16:30?",
     time: "14:12",
-    appearAtSec: 3.4,
+    appearAtSec: 4.5,
   },
   {
     sender: "sofia",
     text: "Oi, Júlia! ✨ Aqui é a Sofia, assistente da Camila. Tenho às 16:30 livre sim (90 min • R$ 170). Posso reservar?",
     time: "14:12",
-    appearAtSec: 5.2,
+    appearAtSec: 8.0,
     badge: "⚡ Respondido na hora enquanto você atende",
   },
   {
     sender: "client",
     text: "Nossa que atendimento rápido! Pode reservar sim 😍",
     time: "14:13",
-    appearAtSec: 7.7,
+    appearAtSec: 12.0,
   },
   {
     sender: "sofia",
     text: "Fechado! Hoje às 16:30 com a Camila 💖 Já te mando o lembrete antes.",
     time: "14:13",
-    appearAtSec: 9.5,
+    appearAtSec: 15.5,
   },
 ];
 
@@ -56,10 +56,10 @@ export const BelezaHumanReel: React.FC = () => {
   const { fps, durationInFrames } = useVideoConfig();
 
   // Scene transitions:
-  // 0s -> 10.8s: Scene 1 (lash designer working with hands busy)
-  // 10.8s -> 18.0s: Scene 2 (smiling owner holding phone, agenda ready)
-  const sceneSwitchStart = Math.round(10.6 * fps);
-  const sceneSwitchEnd = Math.round(11.4 * fps);
+  // 0s -> 17.0s: Scene 1 (lash designer working with hands busy)
+  // 17.0s -> 26.0s: Scene 2 (smiling owner holding phone, agenda ready)
+  const sceneSwitchStart = Math.round(17.0 * fps);
+  const sceneSwitchEnd = Math.round(17.8 * fps);
   const scene2Opacity = interpolate(
     frame,
     [sceneSwitchStart, sceneSwitchEnd],
@@ -98,19 +98,19 @@ export const BelezaHumanReel: React.FC = () => {
   });
 
   const chatDockProgress = spring({
-    frame: frame - Math.round(2.7 * fps),
+    frame: frame - Math.round(3.8 * fps),
     fps,
     config: { damping: 18, stiffness: 135 },
   });
 
-  const summaryFrame = Math.round(11.2 * fps);
+  const summaryFrame = Math.round(17.5 * fps);
   const summaryProgress = spring({
     frame: frame - summaryFrame,
     fps,
     config: { damping: 16, stiffness: 160 },
   });
 
-  const ctaStartFrame = durationInFrames - Math.round(3.5 * fps);
+  const ctaStartFrame = durationInFrames - Math.round(4.5 * fps);
   const ctaProgress = spring({
     frame: frame - ctaStartFrame,
     fps,
@@ -119,7 +119,7 @@ export const BelezaHumanReel: React.FC = () => {
 
   const hookOpacity = interpolate(
     frame,
-    [Math.round(2.5 * fps), Math.round(3.2 * fps)],
+    [Math.round(3.5 * fps), Math.round(4.2 * fps)],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
@@ -233,8 +233,8 @@ export const BelezaHumanReel: React.FC = () => {
         </div>
       </div>
 
-      {/* PHASE 1: BIG OPENING HOOK (0s -> 3.0s) */}
-      {frame < Math.round(3.3 * fps) && (
+      {/* PHASE 1: BIG OPENING HOOK (0s -> 4.3s) */}
+      {frame < Math.round(4.3 * fps) && (
         <div
           style={{
             position: "absolute",
@@ -285,7 +285,7 @@ export const BelezaHumanReel: React.FC = () => {
       )}
 
       {/* PHASE 2: FLOATING GLASSMORPHIC WHATSAPP OVERLAY */}
-      {frame >= Math.round(2.7 * fps) && (
+      {frame >= Math.round(3.8 * fps) && (
         <div
           style={{
             position: "absolute",

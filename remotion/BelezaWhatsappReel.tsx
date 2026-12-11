@@ -57,16 +57,16 @@ export const BelezaWhatsappReel: React.FC<BelezaReelProps> = ({
   const frame = useCurrentFrame();
   const { fps, durationInFrames } = useVideoConfig();
 
-  // Timings
-  const hookDurationFrames = 3.2 * fps;
-  const ctaStartFrame = durationInFrames - 3.6 * fps;
+  // Timings (26s pacing for comfortable reading)
+  const hookDurationFrames = 4.2 * fps;
+  const ctaStartFrame = durationInFrames - 4.5 * fps;
 
   // Background subtle ambient floating orbs (driven strictly by frame)
   const orbOffset = Math.sin(frame / 28) * 18;
 
   // Phase 1 -> Phase 2 transition (Hook shrinks to compact top header when phone enters)
   const phoneEnterProgress = spring({
-    frame: frame - Math.round(2.4 * fps),
+    frame: frame - Math.round(3.5 * fps),
     fps,
     config: { damping: 20, stiffness: 140 },
   });
