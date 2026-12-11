@@ -1,14 +1,11 @@
 import React from "react";
 import {
   AbsoluteFill,
-  Sequence,
   interpolate,
   spring,
-  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/google-fonts/PlusJakartaSans";
 
 const { fontFamily } = loadFont("normal", {
@@ -122,43 +119,6 @@ export const BelezaWhatsappReel: React.FC<BelezaReelProps> = ({
         overflow: "hidden",
       }}
     >
-      {/* Audio Track: Trilha Explosiva 128 BPM + Efeitos Sonoros Sincronizados */}
-      <Audio src={staticFile("audio/reels/bg-beauty-lofi.wav")} volume={0.42} />
-
-      {messages.map((msg, idx) => {
-        const appearFrame = Math.round(msg.appearAtSec * fps);
-        const sfxFile =
-          msg.sender === "client"
-            ? "audio/reels/pop-client.wav"
-            : "audio/reels/pop-sofia.wav";
-        return (
-          <Sequence
-            key={`sfx-${idx}`}
-            from={appearFrame}
-            durationInFrames={Math.round(0.5 * fps)}
-            layout="none"
-          >
-            <Audio src={staticFile(sfxFile)} volume={0.75} />
-          </Sequence>
-        );
-      })}
-
-      <Sequence
-        from={summaryStartFrame}
-        durationInFrames={Math.round(1.2 * fps)}
-        layout="none"
-      >
-        <Audio src={staticFile("audio/reels/success-chime.wav")} volume={0.72} />
-      </Sequence>
-
-      <Sequence
-        from={Math.round(ctaStartFrame)}
-        durationInFrames={Math.round(0.7 * fps)}
-        layout="none"
-      >
-        <Audio src={staticFile("audio/reels/whoosh-cta.wav")} volume={0.5} />
-      </Sequence>
-
       {/* Ambient decorative glow */}
       <div
         style={{
