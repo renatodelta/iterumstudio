@@ -66,3 +66,18 @@ Este pacote contém **3 vídeos verticais (1080x1920, 30fps, 18 segundos)** pron
   > 🔔 **Proteja o faturamento do seu estúdio:** teste a Sofia por **7 dias grátis** no link da bio (`iterumstudio.app/beleza`).
   >
   > `#noshow` `#estudiodebeleza` `#manicure` `#lashdesignerbrasil` `#empreendedorismofeminino` `#belezaeestetica` `#iterumstudio`
+
+---
+
+### Reel 5: `05-segundo-turno-zero-choque.mp4` (`BelezaReel5-SegundoTurnoZeroChoque`)
+- **Dores trabalhadas:** O "segundo turno" respondendo orçamentos/preços de noite + risco de choque de horários (*double-booking*).
+- **Legenda sugerida:**
+  > Passou o dia inteiro atendendo no estúdio e, quando chega em casa às 22h30, começa o "segundo turno" respondendo orçamento no WhatsApp? 🌙📱
+  >
+  > Além do cansaço, anotar horário na pressa à noite é o caminho mais rápido para marcar **duas clientes no mesmo horário** sem perceber.
+  >
+  > A **Sofia** responde valores e dúvidas 24h por dia com educação, trava horários já ocupados contra choque de agenda e deixa tudo confirmado para você descansar de verdade.
+  >
+  > 🛡️ **Teste 7 dias grátis sem cartão:** link na bio (`iterumstudio.app/beleza`)!
+  >
+  > `#esteticafacial` `#esteticacorporal` `#gestaodeestudio` `#agendaonline` `#belezaeestetica` `#empreendedorasdabeleza` `#iterumstudio`

@@ -2,6 +2,7 @@ import React from "react";
 import { Composition, Folder } from "remotion";
 import { BelezaWhatsappReel, BelezaReelProps } from "./BelezaWhatsappReel";
 import { BelezaHumanReel } from "./BelezaHumanReel";
+import { BelezaSegundoTurnoReel } from "./BelezaSegundoTurnoReel";
 
 export const REEL_MAOS_OCUPADAS_PROPS: BelezaReelProps = {
   badgeText: "Lash & Estética • Agenda Cheia",
@@ -177,6 +178,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="BelezaReel4-ComPessoasTeste"
         component={BelezaHumanReel}
+        durationInFrames={26 * 30}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BelezaReel5-SegundoTurnoZeroChoque"
+        component={BelezaSegundoTurnoReel}
         durationInFrames={26 * 30}
         fps={30}
         width={1080}
