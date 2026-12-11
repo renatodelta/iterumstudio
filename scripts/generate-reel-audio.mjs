@@ -122,67 +122,110 @@ function generateWhoosh() {
   writeStereoWav(path.join(OUT_DIR, "whoosh-cta.wav"), left, right);
 }
 
-// 5. Warm, modern 18s beauty/lofi ambient chord progression (90 BPM)
+// 5. Vibrant, upbeat 18s beauty-pop / chic house groove (118 BPM)
 function generateBgMusic() {
   const duration = 18.0;
   const { left, right } = createBuffer(duration);
 
-  // 4-bar chord progression (Fmaj7 -> Em7 -> Dm7 -> Cmaj7), 2s per chord, repeated
+  // Uplifting pop-house progression: Fmaj7 -> G6 -> Em7 -> Am7
   const chords = [
-    [174.61, 220.0, 261.63, 329.63], // Fmaj7
-    [164.81, 196.0, 246.94, 293.66], // Em7
-    [146.83, 174.61, 220.0, 261.63], // Dm7
-    [130.81, 164.81, 196.0, 246.94], // Cmaj7
+    [349.23, 440.0, 523.25, 659.25], // Fmaj7
+    [392.0, 493.88, 587.33, 659.25], // G6
+    [329.63, 392.0, 493.88, 587.33], // Em7
+    [220.0, 329.63, 392.0, 523.25], // Am7
   ];
 
-  const beatSec = 60 / 90; // 0.6667s per beat
+  // Bright catchy pluck melody notes (16th-note groove pattern)
+  const arpOrder = [0, 2, 1, 3, 2, 3, 1, 2];
+
+  const bpm = 118;
+  const beatSec = 60 / bpm; // ~0.508s
+  const sixteenthSec = beatSec / 4;
+  const barSec = beatSec * 4;
+
+  // Deterministic pseudo-noise for crisp hi-hats & claps
+  let rng = 1337;
+  const nextNoise = () => {
+    rng = (rng * 16807) % 2147483647;
+    return (rng / 2147483647) * 2 - 1;
+  };
 
   for (let i = 0; i < left.length; i++) {
     const t = i / SAMPLE_RATE;
-    const chordDuration = 2.25;
-    const chordIdx = Math.floor(t / chordDuration) % chords.length;
-    const localT = t % chordDuration;
+    const chordIdx = Math.floor(t / (barSec / 2)) % chords.length;
     const chord = chords[chordIdx];
 
-    // Smooth Rhodes-like pad envelope per chord
-    const padEnv =
-      Math.min(1, localT / 0.08) *
-      Math.min(1, (chordDuration - localT) / 0.15) *
-      (0.65 + 0.35 * Math.exp(-localT * 1.4));
+    const beatPosSec = t % beatSec;
+    const barPosSec = t % barSec;
+    const stepIdx = Math.floor(t / sixteenthSec);
+    const stepLocalSec = t % sixteenthSec;
 
+    // 1. Sidechain pump envelope from 4-on-the-floor kick
+    const sidechain = Math.min(1, 0.25 + (beatPosSec / beatSec) * 0.95);
+
+    // 2. Punchy house kick on every beat
+    const kickEnv = beatPosSec < 0.16 ? Math.exp(-beatPosSec * 28) : 0;
+    const kickFreq = 48 + 115 * Math.exp(-beatPosSec * 50);
+    const kick = Math.sin(2 * Math.PI * kickFreq * beatPosSec) * 0.36 * kickEnv;
+
+    // 3. Crisp clap/snare on beats 2 and 4
+    const twoFourPos = (t + beatSec) % (beatSec * 2);
+    const clapEnv = twoFourPos < 0.12 ? Math.exp(-twoFourPos * 34) : 0;
+    const clapNoise = nextNoise();
+    const clap = clapNoise * 0.16 * clapEnv;
+
+    // 4. Off-beat crisp open hi-hat (every "&" of the beat)
+    const offBeatPos = (t + beatSec / 2) % beatSec;
+    const hatEnv = offBeatPos < 0.08 ? Math.exp(-offBeatPos * 55) : 0;
+    const hat = nextNoise() * 0.09 * hatEnv;
+
+    // 5. Groovy syncopated bassline (root + octave bounce)
+    const bassFreq =
+      stepIdx % 4 === 2 ? chord[0] / 2 : chord[0] / 4; // octave jump on off-beat
+    const bassEnv = Math.exp(-stepLocalSec * 14) * (stepIdx % 2 === 0 ? 1 : 0.75);
+    const bass =
+      (Math.sin(2 * Math.PI * bassFreq * t) * 0.8 +
+        Math.sin(2 * Math.PI * bassFreq * 2 * t) * 0.2) *
+      0.24 *
+      bassEnv *
+      sidechain;
+
+    // 6. Bright rhythmic synth pluck arpeggio
+    const arpNoteFreq = chord[arpOrder[stepIdx % arpOrder.length]];
+    const pluckEnv = Math.exp(-stepLocalSec * 18) * Math.min(1, stepLocalSec / 0.004);
+    const pluckPlay = stepIdx % 16 !== 15 ? 1 : 0.4;
+    const pluckL =
+      (Math.sin(2 * Math.PI * arpNoteFreq * t) * 0.65 +
+        Math.sin(2 * Math.PI * arpNoteFreq * 2 * t) * 0.25 +
+        Math.sin(2 * Math.PI * arpNoteFreq * 3 * t) * 0.1) *
+      0.16 *
+      pluckEnv *
+      pluckPlay;
+    const pluckR =
+      (Math.sin(2 * Math.PI * (arpNoteFreq * 1.003) * t) * 0.65 +
+        Math.sin(2 * Math.PI * (arpNoteFreq * 2.003) * t) * 0.25 +
+        Math.sin(2 * Math.PI * arpNoteFreq * 3 * t) * 0.1) *
+      0.16 *
+      pluckEnv *
+      pluckPlay;
+
+    // 7. Warm stereo supersaw/pad shimmer
     let padL = 0;
     let padR = 0;
     for (let c = 0; c < chord.length; c++) {
-      const f = chord[c];
-      // Slight stereo detune for warmth
-      const sL =
-        Math.sin(2 * Math.PI * (f - 0.35) * t) +
-        0.18 * Math.sin(2 * Math.PI * f * 2 * t);
-      const sR =
-        Math.sin(2 * Math.PI * (f + 0.35) * t) +
-        0.18 * Math.sin(2 * Math.PI * f * 2 * t);
-      padL += sL * 0.08;
-      padR += sR * 0.08;
+      const f = chord[c] / 2;
+      padL += Math.sin(2 * Math.PI * (f - 0.6) * t) * 0.045;
+      padR += Math.sin(2 * Math.PI * (f + 0.6) * t) * 0.045;
     }
 
-    // Warm sub bass on root note
-    const rootFreq = chord[0] / 2;
-    const beatPos = (t % beatSec) / beatSec;
-    const bassPulse = Math.exp(-beatPos * 2.5);
-    const bass = Math.sin(2 * Math.PI * rootFreq * t) * 0.14 * bassPulse;
-
-    // Gentle soft pulse kick on beats 1 and 3
-    const barPos = t % (beatSec * 2);
-    const kickEnv = barPos < 0.14 ? Math.exp(-barPos * 35) : 0;
-    const kickFreq = 55 + 75 * Math.exp(-barPos * 45);
-    const kick = Math.sin(2 * Math.PI * kickFreq * barPos) * 0.22 * kickEnv;
-
-    // Global fade in (0.6s) and fade out (1.2s)
+    // Master fade in (0.35s) and fade out (0.9s)
     const masterEnv =
-      Math.min(1, t / 0.6) * Math.min(1, (duration - t) / 1.2);
+      Math.min(1, t / 0.35) * Math.min(1, (duration - t) / 0.9);
 
-    left[i] = (padL * padEnv + bass + kick) * masterEnv * 0.7;
-    right[i] = (padR * padEnv + bass + kick) * masterEnv * 0.7;
+    left[i] =
+      (kick + clap + hat + bass + pluckL + padL * sidechain) * masterEnv * 0.82;
+    right[i] =
+      (kick + clap + hat + bass + pluckR + padR * sidechain) * masterEnv * 0.82;
   }
 
   writeStereoWav(path.join(OUT_DIR, "bg-beauty-lofi.wav"), left, right);

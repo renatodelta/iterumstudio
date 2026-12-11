@@ -122,8 +122,8 @@ export const BelezaWhatsappReel: React.FC<BelezaReelProps> = ({
         overflow: "hidden",
       }}
     >
-      {/* Audio Track: Trilha Lo-fi + Efeitos Sonoros Sincronizados */}
-      <Audio src={staticFile("audio/reels/bg-beauty-lofi.wav")} volume={0.28} />
+      {/* Audio Track: Trilha Pop/House Vibrante + Efeitos Sonoros Sincronizados */}
+      <Audio src={staticFile("audio/reels/bg-beauty-lofi.wav")} volume={0.36} />
 
       {messages.map((msg, idx) => {
         const appearFrame = Math.round(msg.appearAtSec * fps);
