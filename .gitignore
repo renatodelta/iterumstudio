@@ -13,3 +13,6 @@ next-env.d.ts
 
 # Documentos societarios e pessoais privados (nao publicar no repositorio publico)
 docs/privado/
+
+# Videos renderizados localmente (podem ser regerados com npm run video:render:beleza)
+videos/
